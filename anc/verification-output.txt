@@ -1,0 +1,3 @@
+$ python3 anc/verify.py
+[PASS] All exact rational and barrier checks for 06-eq17-bregman-black-scholes passed.
+ALL CHECKS PASSED.
