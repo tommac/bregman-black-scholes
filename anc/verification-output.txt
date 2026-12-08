@@ -1,3 +1,5 @@
 $ python3 anc/verify.py
-[PASS] All exact rational and barrier checks for 06-eq17-bregman-black-scholes passed.
+Runtime: Python 3.14.6 (macOS-26.7.3-arm64-arm-64bit-Mach-O)
+[PASS] Sections 2 & 3: Symbolic Bregman 2-jet, single-leverage (p=2) hyperbolic barriers, and Case-2 majorant verified.
+[PASS] Section 4: All 6 independence/domain-sharpness models verified (Carr-Wu rel_err=5.32e-09).
 ALL CHECKS PASSED.
