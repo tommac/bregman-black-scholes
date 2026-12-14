@@ -3,15 +3,18 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[hypertexnames=false,colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \emergencystretch=1.5em
+\raggedbottom
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
 \theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
+\newtheorem{definition}{Definition}
 \theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\code}[1]{{\ttfamily\let\codeus\_\def\_{\codeus\allowbreak}#1}}
 
 \title[Bregman residuals and the Black--Scholes operator]{Leverage-time scaling, Bregman hedging residuals, and a probability-free characterization of the Black--Scholes operator}
 \author{Tom Maciejewski}
@@ -23,7 +26,7 @@
 \begin{document}
 
 \begin{abstract}
-Classical derivations of the Black--Scholes partial differential equation rely on It\^o calculus, equivalent martingale measures, binomial lattice limits, or pathwise quadratic variation. Conversely, static pricing axioms based solely on linearity, no-arbitrage positivity, bond and spot calibration, and unit-of-account scale invariance fail to single out the Black--Scholes equation: exponential L\'evy jump-diffusion operators whose jump measures admit finite exponential moments of all real orders satisfy all four properties, and those satisfying $\nu(-dy)=e^y\nu(dy)$ also satisfy forward put-call symmetry. We prove a probability-free, sample-path-free characterization of the Black--Scholes operator on the space $\mathcal{D}$ of $C^2((0,\infty))$ payoffs with two-sided power growth bounds. For $v\in\mathcal{D}$, spot $S_0>0$, and $p\in\mathbb{R}\setminus\{0\}$, let $D_v(S\parallel S_0)=v(S)-v(S_0)-v'(S_0)(S-S_0)$ be the zero-cost delta-hedged Bregman residual and $Y_{p,S_0}(S)=S_0(S/S_0)^p$ the $p$-power index. We prove that an operator $\mathcal{G}:\mathcal{D}\to\mathbb{R}^{(0,\infty)}$---assumed neither local, differential, nor continuous---satisfies portfolio additivity, spot no-arbitrage dominance, bond and non-dividend spot calibration, stock-split scale invariance, and leverage-time scaling $\mathcal{G}[D_v(Y_{p,S_0}(\cdot)\parallel S_0)](S_0)=c(p)\mathcal{G}[D_v(\cdot\parallel S_0)](S_0)$ ($c(p)\ge 0$) at the \emph{single} leverage exponent $p=2$ if and only if $\mathcal{G}[v](S)=\frac{1}{2}\sigma^2 S^2 v''(S)+r S v'(S)-r v(S)$ for some $\sigma\ge 0$ (which then satisfies scaling for all $p\neq 0$ with $c(p)=p^2$). Canonical financial models establish mutual independence of all five axioms, while Carr--Wu log-stable processes ($1<\alpha<2$) show that restricting $\mathcal{D}$ to one-sided polynomial growth $\mathcal{D}_+$ admits $c(p)=p^\alpha$ for all $p>0$.
+Classical derivations of the Black--Scholes partial differential equation rely on It\^o calculus, equivalent martingale measures in complete markets, binomial lattice limits, or pathwise quadratic variation. Conversely, static pricing axioms based solely on linearity, no-arbitrage positivity, bond and spot calibration, and stock-split scale invariance do not single out the Black--Scholes operator: directly compensated risk-neutral exponential L\'evy jump-diffusion operators whose jump measures admit finite exponential moments of all real orders act on the space $\mathcal{D}$ of $C^2((0,\infty))$ payoffs of two-sided power growth and satisfy all four properties, and those satisfying $\nu(-dy)=e^y\nu(dy)$ also preserve forward put-call symmetry. We prove a probability-free, sample-path-free characterization of the Black--Scholes spatial operator on $\mathcal{D}$. For $v\in\mathcal{D}$, evaluation spot $S_0>0$, and $p\in\mathbb{R}\setminus\{0\}$, let $D_v(S\parallel S_0)=v(S)-v(S_0)-v'(S_0)(S-S_0)$ be the zero-value, zero-slope Bregman hedging residual at $S_0$ and $Y_{p,S_0}(S)=S_0(S/S_0)^p$ the $p$-power index. We prove that an abstract operator $\mathcal{G}:\mathcal{D}\to\mathbb{R}^{(0,\infty)}$---assumed neither local, differential, nor continuous---satisfies portfolio additivity, spot no-arbitrage dominance, bond and non-dividend spot calibration, stock-split scale invariance, and the structural modeling axiom of leverage scaling $\mathcal{G}[D_v(Y_{p,S_0}(\cdot)\parallel S_0)](S_0)=c(p)\mathcal{G}[D_v(\cdot\parallel S_0)](S_0)$ ($c(p)\ge 0$) at the \emph{single} exponent $p=2$ if and only if $\mathcal{G}[v](S)=\frac{1}{2}\sigma^2 S^2 v''(S)+r S v'(S)-r v(S)$ for some $\sigma\ge 0$ (which then obeys scaling for all $p\neq 0$ with $c(p)=p^2$). Canonical financial operators establish mutual independence of all five axioms, while Carr--Wu log-stable PIDEs ($1<\alpha<2$) fail single-leverage rigidity on the one-sided polynomial-growth subspace $\mathcal{D}_+$ with $c(p)=p^\alpha$ for all $p>0$ ($p^\alpha\neq p^2$ for $p\neq 1$).
 \end{abstract}
 
 \maketitle
@@ -37,22 +40,30 @@ The valuation equation of Black and Scholes~\cite{BlackScholes} and Merton~\cite
   + r S \frac{\partial V}{\partial S} - r V = 0,
   \qquad (t, S) \in [0, T) \times (0, \infty),
 \end{equation}
-governs the price $V(t, S)$ of a European contingent claim on a non-dividend-paying asset of spot price $S > 0$ when the riskless interest rate is $r \in \mathbb{R}$ and the volatility is $\sigma \ge 0$. Over the past half-century, four standard paradigms have been developed to derive~\eqref{eq:BS}:
+governs the price $V(t, S)$ of a European contingent claim on a non-dividend-paying asset of spot price $S > 0$ when the riskless interest rate is $r \in \mathbb{R}$ and the volatility is $\sigma \ge 0$. Over the past half-century, four standard paradigms have been used to derive~\eqref{eq:BS}:
 \begin{enumerate}
   \item \emph{Stochastic delta-hedging} on a filtered probability space carrying a geometric Brownian motion $dS_t = \mu S_t\,dt + \sigma S_t\,dW_t$, via It\^o's formula~\cite{BlackScholes,Merton73};
-  \item \emph{Equivalent martingale measures} and Girsanov's theorem, representing the unique arbitrage-free price via $e^{-r(T-t)}\mathbb{E}^{\mathbb{Q}}[g(S_T)\mid S_t = S]$ (see~\cite{HarrisonKreps});
+  \item \emph{Equivalent martingale measures}, representing the unique arbitrage-free price of an attainable (replicable) claim in a complete market via $e^{-r(T-t)}\mathbb{E}^{\mathbb{Q}}[g(S_T)\mid S_t = S]$~\cite{HarrisonKreps};
   \item \emph{Discrete-time lattice limits}, passing to the continuum limit of Cox--Ross--Rubinstein binomial trees as the step size vanishes~\cite{CRR}; and
   \item \emph{Pathwise deterministic calculus}, replacing Wiener measure by a single continuous price trajectory $t \mapsto S_t$ endowed with a prescribed continuous quadratic variation $[S]_t = \int_0^t \sigma^2 S_u^2\,du$ along a sequence of partitions~\cite{Follmer,BickWillinger}.
 \end{enumerate}
 
-A natural foundational question in partial differential equations and mathematical finance is whether~\eqref{eq:BS} can be characterized \emph{without} probability spaces, stochastic processes, discrete-time trees, or sample-path quadratic variations---purely from static economic invariance laws on the spatial pricing generator $\mathcal{G}$ in the backward evolution equation
+A natural question in partial differential equations and mathematical finance is what minimal structural condition characterizes the spatial operator $\mathcal{G}$ in the backward evolution equation
 \begin{equation}\label{eq:backward}
   \frac{\partial V}{\partial t}(t, S) + \mathcal{G}\bigl[V(t, \cdot)\bigr](S) = 0,
-  \qquad (t, S) \in [0, T) \times (0, \infty).
+  \qquad (t, S) \in [0, T) \times (0, \infty),
 \end{equation}
-At first glance, one might expect that linearity (frictionless portfolio additivity), the positive minimum/maximum principle at spot (no-arbitrage dominance), primary market calibration to the riskless bond and underlying stock ($\mathcal{G}[\mathbf{1}] = -r$ and $\mathcal{G}[\mathrm{id}] = 0$), and stock-split / unit-of-account scale invariance suffice to force $\mathcal{G}$ to be the Black--Scholes differential operator. They do not. By Courr\`ege's representation theorem for operators satisfying the positive maximum principle~\cite{Courrege}, every exponential L\'evy jump-diffusion partial integro-differential equation (PIDE) whose jump measure $\nu$ admits finite exponential moments of all real orders ($\int_{|y|>1} e^{My}\,\nu(dy)<\infty$ for all $M\in\mathbb{R}$, as in Merton's Gaussian log-jump model~\cite{Merton76}) maps our two-sided power-growth space $\mathcal{D}$ into $\mathbb{R}^{(0,\infty)}$ and satisfies all four properties while adding a nonlocal jump integral. Even imposing forward put-call symmetry (cash--stock num\'eraire reciprocity) in the sense of Fajardo and Mordecki~\cite{FajardoMordecki} and Carr and Lee~\cite{CarrLee} fails to rule out jumps: every such exponential L\'evy model whose jump measure satisfies the Esscher tilt symmetry $\nu(-dy) = e^y\nu(dy)$ (equivalently $e^{-y}\nu(-dy) = \nu(dy)$, as satisfied by Merton's risk-neutral Gaussian jump density centered at $-\gamma^2/2$) preserves forward put-call symmetry while violating~\eqref{eq:BS}. In existing PDE characterizations, nonlocal jump terms are eliminated only by assuming either continuous sample paths or explicit locality of the operator ($\operatorname{supp}\mathcal{G}[v] \subseteq \operatorname{supp}v$).
+\emph{without} assuming probability spaces, stochastic processes, discrete-time trees, sample-path quadratic variations, operator locality, or topological continuity.
 
-The purpose of this paper is to identify the exact static economic symmetry that eliminates all nonlocal jump operators without assuming locality, continuity of $\mathcal{G}$, measure theory, or pathwise structure, and to give a self-contained elementary proof that it characterizes~\eqref{eq:BS} uniquely.
+Linearity (frictionless portfolio additivity), spot positivity at a nonnegative minimum (no-arbitrage dominance; cf.\ Courr\`ege's classical representation of maximum-principle operators on compactly supported smooth tests $C_c^\infty$~\cite{Courrege}), primary market calibration to the riskless bond and underlying stock ($\mathcal{G}[\mathbf{1}] = -r$ and $\mathcal{G}[\mathrm{id}] = 0$), and stock-split scale invariance do \emph{not} suffice to force $\mathcal{G}$ to be a second-order differential operator. Indeed, on our two-sided power-growth space $\mathcal{D}$ defined in~\eqref{eq:D} below, one checks directly by splitting at $|y| = 1$ that every compensated risk-neutral exponential L\'evy partial integro-differential operator
+\[
+  \mathcal{G}_\nu[v](S)
+  := \frac{1}{2}\sigma^2 S^2 v''(S) + r S v'(S) - r v(S)
+     + \int_{\mathbb{R}\setminus\{0\}} \bigl(v(S e^y) - v(S) - S(e^y - 1)v'(S)\bigr)\,\nu(dy)
+\]
+whose L\'evy measure $\nu$ satisfies $\int_{0<|y|\le 1} y^2\,\nu(dy) < \infty$ and has finite exponential moments of all real orders ($\int_{|y|>1} e^{My}\,\nu(dy) < \infty$ for all $M > 0$, as in Merton's Gaussian log-jump model~\cite{Merton76}) is well-defined on all of $\mathcal{D}$ (local $C^2$ Taylor expansion controls $|y| \le 1$ by $O(y^2)$, and all-order exponential moments control $|v(S e^y)| \le C(S^M e^{My} + S^{-M}e^{-My})$ on $|y| > 1$) and satisfies all four properties while retaining a nonzero jump integral. Even imposing forward put-call symmetry in the sense of Fajardo and Mordecki~\cite{FajardoMordecki} and Carr and Lee~\cite{CarrLee} does not eliminate jumps: every such $\mathcal{G}_\nu$ whose jump measure obeys the forward tilt symmetry $\nu(-dy) = e^y\nu(dy)$ (equivalently $e^{-y}\nu(-dy) = \nu(dy)$, as satisfied by Merton's Gaussian log-jump density with mean $-\gamma^2/2$) preserves forward put-call symmetry while violating~\eqref{eq:BS}.
+
+Mathematically, our main observation is a direct functional-analytic rigidity phenomenon: on the space of $C^2(\mathbb{R})$ functions of at-most-exponential growth that vanish to first order at the origin ($F(0) = F'(0) = 0$), any positive linear functional $L$ satisfying the single dyadic dilation law $L(F(2\cdot)) = c_2 L(F)$ ($c_2 \ge 0$) depends solely on the second derivative $F''(0)$. Primary market calibration supplies the universal first-order affine carry $r S_0 v'(S_0) - r v(S_0)$ at unit spot $S_0 = 1$, and stock-split scale invariance transports the result to every spot $S_0 > 0$. Unlike scaling characterizations of Gaussian or semistable generators within probability semigroups or infinitely divisible laws (where a L\'evy--Khintchine representation or Borel measure is already given), Theorem~\ref{thm:main} acts directly on an arbitrary pointwise map $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0,\infty)}$ without measure theory, semigroups, locality, or continuity, while clarifying that single-leverage scaling \textbf{(A5)} is a substantive modeling hypothesis rather than a consequence of no-arbitrage alone.
 
 \subsection*{Main results}
 Define the admissible smooth payoff space of two-sided power (Laurent) growth:
@@ -61,15 +72,15 @@ Define the admissible smooth payoff space of two-sided power (Laurent) growth:
   \exists\, C > 0,\; M \ge 1 \text{ such that }
   |v(S)| \le C\bigl(S^M + S^{-M}\bigr) \;\; \forall\, S > 0 \Bigr\}.
 \end{equation}
-Since $1 \le \frac{1}{2}(S + S^{-1})$ for all $S > 0$, the space $\mathcal{D}$ contains every $C^2((0,\infty))$ function of at-most-polynomial growth as $S \to \infty$ and $S \to 0^+$, including cash $\mathbf{1}(S) := 1$, spot $\mathrm{id}(S) := S$, the log-contract $\ln S$, all real power claims $g_q(S) := S^q$ ($q \in \mathbb{R}$), smoothed call and put payoffs, and every classical Black--Scholes solution $V(t, \cdot)$ prior to maturity.
+Since $1 \le \frac{1}{2}(S + S^{-1})$ for all $S > 0$, $\mathcal{D}$ contains every $C^2((0,\infty))$ function of at-most-polynomial growth as $S \to \infty$ and $S \to 0^+$, including cash $\mathbf{1}(S) := 1$, spot $\mathrm{id}(S) := S$, the log-contract $\ln S$, all real power claims $g_q(S) := S^q$ ($q \in \mathbb{R}$), smoothed call and put payoffs, and every classical Black--Scholes solution $V(t, \cdot)$ ($\sigma > 0$, $t < T$) generated by the log-normal pricing kernel from a terminal payoff of two-sided power growth (whereas unbound super-polynomial solutions such as $V(t, S) = e^S$ at $\sigma = r = 0$ lie outside $\mathcal{D}$).
 
-For any claim $v \in \mathcal{D}$, spot price $S_0 > 0$, and non-zero leverage or num\'eraire exponent $p \in \mathbb{R} \setminus \{0\}$, the tangent replicating portfolio $\Pi_{v, S_0}(S) := v(S_0) + v'(S_0)(S - S_0)$ leaves the \emph{Bregman hedging residual} $D_v(S \parallel S_0)$ (which has zero cost and zero delta at $S_0$), and we define the $p$-power index $Y_{p, S_0}$ anchored at $S_0$ by
+For any claim $v \in \mathcal{D}$, evaluation spot $S_0 > 0$, and non-zero leverage exponent $p \in \mathbb{R} \setminus \{0\}$, subtracting the tangent affine portfolio $\Pi_{v, S_0}(S) := v(S_0) + v'(S_0)(S - S_0)$ defines the \emph{Bregman hedging residual} $D_v(S \parallel S_0)$ together with the $p$-power index $Y_{p, S_0}$ anchored at $S_0$:
 \begin{equation}\label{eq:Bregman}
   D_v(S \parallel S_0) := v(S) - v(S_0) - v'(S_0)(S - S_0),
   \qquad
   Y_{p, S_0}(S) := S_0\left(\frac{S}{S_0}\right)^p.
 \end{equation}
-When $p = -1$, $Y_{-1, S_0}(S) = S_0^2/S$ is the reciprocal foreign-exchange rate; when $p = 2$ or $p = 1/2$, $Y_{p, S_0}$ is a constant-elasticity power note or geometric index. Forming $S \mapsto D_v(Y_{p, S_0}(S) \parallel S_0)$ corresponds to writing the payoff profile $v$ on $Y_{p, S_0}$ and delta-hedging it using $v'(S_0)$ units of $Y_{p, S_0}$ itself.
+Notice that $D_v(\cdot \parallel S_0)$ has zero value and zero slope at the evaluation point $S_0$ ($D_v(S_0 \parallel S_0) = 0$ and $\partial_S|_{S=S_0} D_v(S \parallel S_0) = 0$; this is a spot evaluation identity, not an assertion of zero finite-horizon market price, as a strictly convex residual such as $(S - S_0)^2$ carries positive option time value prior to maturity). When $p = -1$, $Y_{-1, S_0}(S) = S_0^2/S$ is the reciprocal exchange rate; when $p = 2$, $Y_{2, S_0}(S) = S^2/S_0$ doubles log-returns around $S_0$.
 
 Consider an arbitrary map $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0, \infty)}$---not assumed a priori to be local, differential, or continuous with respect to any topology---and the following five axioms for a fixed risk-free rate $r \in \mathbb{R}$:
 \begin{itemize}
@@ -84,7 +95,7 @@ Consider an arbitrary map $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0, \infty)
 Let $r \in \mathbb{R}$ and $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0, \infty)}$. The following three statements are equivalent:
 \begin{enumerate}
   \item $\mathcal{G}$ satisfies \textbf{(A1)}--\textbf{(A5)} (requiring leverage scaling only at the single positive exponent $p = 2$, without prescribing $c_2 \ge 0$);
-  \item $\mathcal{G}$ satisfies \textbf{(A1)}--\textbf{(A4)} and full leverage-time scaling $\mathcal{G}[D_v(Y_{p, S_0}(\cdot) \parallel S_0)](S_0) = c(p)\mathcal{G}[D_v(\cdot \parallel S_0)](S_0)$ for every $p \in \mathbb{R} \setminus \{0\}$ with some multipliers $c(p) \ge 0$;
+  \item $\mathcal{G}$ satisfies \textbf{(A1)}--\textbf{(A4)} and full leverage scaling $\mathcal{G}[D_v(Y_{p, S_0}(\cdot) \parallel S_0)](S_0) = c(p)\mathcal{G}[D_v(\cdot \parallel S_0)](S_0)$ for every $p \in \mathbb{R} \setminus \{0\}$ with some multipliers $c(p) \ge 0$;
   \item there exists a constant $\sigma \ge 0$ such that for every $v \in \mathcal{D}$ and every $S > 0$,
   \begin{equation}\label{eq:GBS}
     \mathcal{G}[v](S) = \frac{1}{2}\sigma^2 S^2 v''(S) + r S v'(S) - r v(S).
@@ -93,15 +104,15 @@ Let $r \in \mathbb{R}$ and $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0, \infty
 Moreover, $\sigma = \sqrt{\mathcal{G}[(\ln(\cdot))^2](1)} = \sqrt{\mathcal{G}[D_{g_{-1}}(\cdot \parallel 1)](1)}$, and when $\sigma > 0$ the multipliers in (1) and (2) are uniquely forced to be $c_2 = 4$ and $c(p) = p^2$ for all $p \in \mathbb{R} \setminus \{0\}$. Consequently, a function $V \in C^{1,2}([0, T) \times (0, \infty))$ with $V(t, \cdot) \in \mathcal{D}$ for each $t \in [0, T)$ satisfies~\eqref{eq:backward} if and only if $V$ solves the Black--Scholes equation~\eqref{eq:BS}.
 \end{theorem}
 
-At the level of finite-horizon pricing operators $(P_\tau)_{\tau \ge 0}$ ($\tau = T - t$), Theorem~\ref{thm:main} cleanly separates the spatial generator classification on $\mathcal{D}$ from smooth backward-PDE evolution along semigroup orbits.
+At the level of finite-horizon pricing operators $(P_\tau)_{\tau \ge 0}$ ($\tau = T - t$), Theorem~\ref{thm:main} separates the spatial generator classification on $\mathcal{D}$ from smooth backward-PDE evolution along semigroup orbits.
 
 \begin{corollary}[Pricing-semigroup generator and backward PDE]\label{cor:semigroup}
-Let $(P_\tau)_{\tau \ge 0}$ be a family of linear operators $P_\tau : \mathcal{D} \to \mathcal{D}$ with $P_0 = \mathrm{Id}$ such that $\mathcal{G}[v](S) := \lim_{\tau \downarrow 0}\tau^{-1}((P_\tau v)(S) - v(S))$ exists pointwise for all $v \in \mathcal{D}$ and $S > 0$. Suppose that for all $\tau \ge 0$:
+Let $(P_\tau)_{\tau \ge 0}$ be a family of linear operators $P_\tau : \mathcal{D} \to \mathcal{D}$ with $P_0 = \mathrm{Id}$ such that $\mathcal{G}[v](S) := \lim_{\tau \downarrow 0}\tau^{-1}((P_\tau v)(S) - v(S))$ exists pointwise for all $v \in \mathcal{D}$ and $S > 0$. Suppose there exists a constant $c_2 \ge 0$ such that:
 \begin{enumerate}
-  \item $w \ge 0 \implies P_\tau w \ge 0$ on $(0, \infty)$;
-  \item $P_\tau \mathbf{1} = e^{-r\tau}\mathbf{1}$ and $P_\tau \mathrm{id} = \mathrm{id}$;
-  \item $P_\tau(M_\lambda v) = M_\lambda(P_\tau v)$ for all $\lambda > 0$ and $v \in \mathcal{D}$; and
-  \item there exists $c_2 \ge 0$ such that $(P_\tau[D_v(Y_{2, S_0}(\cdot) \parallel S_0)])(S_0) = (P_{c_2\tau}[D_v(\cdot \parallel S_0)])(S_0) + o(\tau)$ as $\tau \downarrow 0$ for all $v \in \mathcal{D}$ and $S_0 > 0$.
+  \item for all $\tau \ge 0$, $w \ge 0 \implies P_\tau w \ge 0$ on $(0, \infty)$;
+  \item for all $\tau \ge 0$, $P_\tau \mathbf{1} = e^{-r\tau}\mathbf{1}$ and $P_\tau \mathrm{id} = \mathrm{id}$;
+  \item for all $\tau \ge 0$, $\lambda > 0$, and $v \in \mathcal{D}$, $P_\tau(M_\lambda v) = M_\lambda(P_\tau v)$; and
+  \item for all $v \in \mathcal{D}$ and $S_0 > 0$, $(P_\tau[D_v(Y_{2, S_0}(\cdot) \parallel S_0)])(S_0) = (P_{c_2\tau}[D_v(\cdot \parallel S_0)])(S_0) + o(\tau)$ as $\tau \downarrow 0$.
 \end{enumerate}
 Then:
 \begin{itemize}
@@ -110,12 +121,12 @@ Then:
 \end{itemize}
 \end{corollary}
 
-Because Axiom~\textbf{(A5)} acts on the delta-hedged residual $D_v$ rather than the raw payoff $v$, all first-order drift and discounting terms cancel at $S_0$ before \textbf{(A5)} is tested. As a consequence, all five axioms are mutually logically independent on $\mathcal{D}$, while restricting the two-sided domain $\mathcal{D}$ to one-sided polynomial growth $\mathcal{D}_+$ reveals why two-sidedness is essential for single-leverage ($p = 2$) rigidity.
+Because Axiom~\textbf{(A5)} acts on the zero-value, zero-slope residual $D_v$ rather than the raw payoff $v$, all first-order drift and discounting terms vanish at $S_0$ before \textbf{(A5)} is tested. Consequently, all five axioms are mutually logically independent on $\mathcal{D}$, while restricting $\mathcal{D}$ to the one-sided polynomial-growth subspace $\mathcal{D}_+$ shows that single-leverage ($p = 2$) rigidity fails without two-sided growth test functions.
 
-\begin{theorem}[Logical independence and two-sided domain sharpness]\label{thm:sharp}
-Let $r \in \mathbb{R}$. Axioms \textbf{(A1)}--\textbf{(A5)} are mutually independent on $\mathcal{D}$, and the two-sided growth domain $\mathcal{D}$ is sharp:
+\begin{theorem}[Mutual axiom independence on $\mathcal{D}$ and failure on one-sided $\mathcal{D}_+$]\label{thm:sharp}
+Let $r \in \mathbb{R}$. Axioms \textbf{(A1)}--\textbf{(A5)} are mutually independent on $\mathcal{D}$, and single-leverage rigidity fails when $\mathcal{D}$ is replaced by $\mathcal{D}_+$:
 \begin{enumerate}
-  \item \emph{Dropping only \textbf{(A1)}:} For $0 < \underline{\sigma} < \overline{\sigma}$, the uncertain-volatility / transaction-cost Black--Scholes--Barenblatt nonlinear operator of Leland~\cite{Leland} and Avellaneda, Levy, and Par\'as~\cite{ALP},
+  \item \emph{Dropping only \textbf{(A1)}:} For $0 < \underline{\sigma} < \overline{\sigma}$, the uncertain-volatility Black--Scholes--Barenblatt nonlinear operator of Avellaneda, Levy, and Par\'as~\cite{ALP} (compare Leland's related discrete-revision transaction-cost hedging adjustment~\cite{Leland}),
   \[
     \mathcal{G}_{\mathrm{BSB}}[v](S)
     := \frac{1}{2}\Sigma\bigl(v''(S)\bigr)^2 S^2 v''(S) + r S v'(S) - r v(S),
@@ -123,7 +134,7 @@ Let $r \in \mathbb{R}$. Axioms \textbf{(A1)}--\textbf{(A5)} are mutually indepen
   with $\Sigma(x) := \overline{\sigma}$ for $x \ge 0$ and $\Sigma(x) := \underline{\sigma}$ for $x < 0$, satisfies \textbf{(A2)}--\textbf{(A5)} (and full scaling for all $p \neq 0$ with $c(p) = p^2$), and violates \textbf{(A1)}.
   \item \emph{Dropping only \textbf{(A2)}:} For $\sigma_0 > 0$, setting $\mathcal{G}_{-}[v](S) := -\frac{1}{2}\sigma_0^2 S^2 v''(S) + r S v'(S) - r v(S)$ defines an anti-diffusive operator satisfying \textbf{(A1)} and \textbf{(A3)}--\textbf{(A5)} (with $c_2 = 4$), while violating \textbf{(A2)}.
   \item \emph{Dropping only \textbf{(A3)}:} For $q_{\mathrm{div}} \neq 0$ and $\sigma \ge 0$, the continuous-dividend / foreign-exchange operator $\mathcal{G}_{\mathrm{div}}[v](S) := \frac{1}{2}\sigma^2 S^2 v''(S) + (r - q_{\mathrm{div}})S v'(S) - r v(S)$ of Merton~\cite{Merton73} and Garman and Kohlhagen~\cite{GarmanKohlhagen} satisfies \textbf{(A1)}, \textbf{(A2)}, \textbf{(A4)}, and \textbf{(A5)} (with $c_2 = 4$) together with $\mathcal{G}_{\mathrm{div}}[\mathbf{1}] = -r$, while violating $\mathcal{G}[\mathrm{id}] = 0$; conversely, for $\tilde{r} \neq r$, the rate-shifted operator $\mathcal{G}_{\tilde{r}}[v](S) := \frac{1}{2}\sigma^2 S^2 v''(S) + \tilde{r} S v'(S) - \tilde{r} v(S)$ satisfies \textbf{(A1)}, \textbf{(A2)}, \textbf{(A4)}, \textbf{(A5)}, and $\mathcal{G}_{\tilde{r}}[\mathrm{id}] = 0$, while violating only $\mathcal{G}[\mathbf{1}] = -r$.
-  \item \emph{Dropping only \textbf{(A4)}:} For $\beta \neq 1$ and $\sigma > 0$, Cox's constant-elasticity-of-variance (CEV) operator~\cite{Cox} (which reduces at $\beta = 0$ to Bachelier's arithmetic operator~\cite{Bachelier}), namely $\mathcal{G}_{\mathrm{CEV}}[v](S) := \frac{1}{2}\sigma^2 S^{2\beta} v''(S) + r S v'(S) - r v(S)$, satisfies \textbf{(A1)}--\textbf{(A3)} and \textbf{(A5)} (with $c_2 = 4$), while violating \textbf{(A4)}.
+  \item \emph{Dropping only \textbf{(A4)}:} For $\beta \neq 1$ and $\sigma > 0$, Cox's constant-elasticity-of-variance (CEV) operator~\cite{Cox}, $\mathcal{G}_{\mathrm{CEV}}[v](S) := \frac{1}{2}\sigma^2 S^{2\beta} v''(S) + r S v'(S) - r v(S)$ (whose $\beta = 0$ Bachelier-variance specialization has constant second-order diffusion coefficient $\frac{1}{2}\sigma^2$ as in Bachelier's additive fluctuation model~\cite{Bachelier}, while retaining positive-spot domain $(0, \infty)$ and rate-$r$ drift/discount terms), satisfies \textbf{(A1)}--\textbf{(A3)} and \textbf{(A5)} (with $c_2 = 4$), while violating \textbf{(A4)}.
   \item \emph{Dropping only \textbf{(A5)}:} For $\lambda, \gamma > 0$ and $\sigma \ge 0$, Merton's symmetric log-normal jump-diffusion PIDE operator~\cite{Merton76},
   \[
     \mathcal{G}_{\mathrm{Merton}}[v](S)
@@ -131,59 +142,57 @@ Let $r \in \mathbb{R}$. Axioms \textbf{(A1)}--\textbf{(A5)} are mutually indepen
        + \lambda \int_{\mathbb{R}}
          \bigl(v(S e^y) - v(S) - S(e^y - 1)v'(S)\bigr)\,\varphi_\gamma(y)\,dy,
   \]
-  where $\varphi_\gamma(y) := (2\pi\gamma^2)^{-1/2}e^{-(y + \gamma^2/2)^2/(2\gamma^2)}$ is the risk-neutral Gaussian log-jump density (which has finite exponential moments of all real orders and satisfies $\varphi_\gamma(-y) = e^y\varphi_\gamma(y)$), is well-defined on $\mathcal{D}$, satisfies \textbf{(A1)}--\textbf{(A4)} as well as forward put-call symmetry, and violates \textbf{(A5)} at $p = 2$.
-  \item \emph{One-sided vs.\ two-sided domain ($\mathcal{D}_+$ vs.\ $\mathcal{D}$):} On the one-sided polynomial-growth domain $\mathcal{D}_+ := \{v \in C^2((0,\infty)) : \exists\, C > 0, M \ge 1 \text{ with } |v(S)| \le C(1 + S^M)\}$ (which excludes $S^{-K}$ and $(\ln S)^2$), for any $\alpha \in (1, 2)$ and $k > 0$, the finite-moment log-stable fractional PIDE operator of Carr and Wu~\cite{CarrWu},
+  where $\varphi_\gamma(y) := (2\pi\gamma^2)^{-1/2}e^{-(y + \gamma^2/2)^2/(2\gamma^2)}$ is the Gaussian log-jump density centered at $-\gamma^2/2$ (which has finite exponential moments of all real orders and satisfies $\varphi_\gamma(-y) = e^y\varphi_\gamma(y)$), is well-defined on $\mathcal{D}$, satisfies \textbf{(A1)}--\textbf{(A4)} as well as forward put-call symmetry, and violates \textbf{(A5)} at $p = 2$.
+  \item \emph{Failure of single-leverage rigidity on one-sided $\mathcal{D}_+$:} On the one-sided polynomial-growth subspace $\mathcal{D}_+ := \{v \in C^2((0,\infty)) : \exists\, C > 0, M \ge 1 \text{ with } |v(S)| \le C(1 + S^M)\}$ (which excludes $S^{-K}$ and $(\ln S)^2$), for any $\alpha \in (1, 2)$ and $k > 0$, the finite-moment log-stable fractional PIDE operator of Carr and Wu~\cite{CarrWu},
   \[
     \mathcal{G}_{\mathrm{CW}}[v](S)
     := r S v'(S) - r v(S)
        + k \int_{-\infty}^0 \bigl(v(S e^y) - v(S) - S(e^y - 1)v'(S)\bigr)\,\frac{dy}{|y|^{1+\alpha}},
   \]
-  is well-defined on $\mathcal{D}_+$ and satisfies \textbf{(A1)}--\textbf{(A4)} together with leverage scaling for \emph{every} positive exponent $p > 0$ (in particular $p = 2$) with $c(p) = p^\alpha \neq p^2$.
+  is well-defined on $\mathcal{D}_+$ and satisfies \textbf{(A1)}--\textbf{(A4)} together with leverage scaling for \emph{every} positive exponent $p > 0$ with $c(p) = p^\alpha$, differing from $p^2$ for all $p \in (0, \infty) \setminus \{1\}$ (in particular at $p = 2$, where $c_2 = 2^\alpha \neq 4$).
 \end{enumerate}
 \end{theorem}
 
-Table~\ref{tab:independence} summarizes the independence and domain-sharpness structure established by Theorem~\ref{thm:sharp}.
+Table~\ref{tab:independence} summarizes the independence witnesses on $\mathcal{D}$ and the one-sided contrast on $\mathcal{D}_+$.
 
 \begin{table}[ht]
 \centering\small
-\caption{Independence of Axioms \textbf{(A1)}--\textbf{(A5)} on $\mathcal{D}$ and one-sided domain contrast on $\mathcal{D}_+$.}\label{tab:independence}
+\caption{Independence of Axioms \textbf{(A1)}--\textbf{(A5)} on $\mathcal{D}$ and failure of single-leverage rigidity on $\mathcal{D}_+$.}\label{tab:independence}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
-Varied hypothesis & Model & (A1) & (A2) & (A3) & (A4) & (A5, $p=2$) \\
+Varied hypothesis & Operator & (A1) & (A2) & (A3) & (A4) & (A5, $p=2$) \\
 \midrule
 None ($\mathcal{D}$) & Black--Scholes~\cite{BlackScholes,Merton73} & Yes & Yes & Yes & Yes & Yes ($c_2=4$) \\
-Drop (A1) & Black--Scholes--Barenblatt~\cite{Leland,ALP} & \textbf{No} & Yes & Yes & Yes & Yes ($c_2=4$) \\
+Drop (A1) & Uncertain-volatility BSB~\cite{ALP} & \textbf{No} & Yes & Yes & Yes & Yes ($c_2=4$) \\
 Drop (A2) & Anti-diffusive ($\sigma^2 < 0$) & Yes & \textbf{No} & Yes & Yes & Yes ($c_2=4$) \\
 Drop (A3) & Garman--Kohlhagen / $\mathcal{G}_{\tilde{r}}$~\cite{Merton73,GarmanKohlhagen} & Yes & Yes & \textbf{No} & Yes & Yes ($c_2=4$) \\
-Drop (A4) & Bachelier / Cox CEV~\cite{Bachelier,Cox} & Yes & Yes & Yes & \textbf{No} & Yes ($c_2=4$) \\
+Drop (A4) & Cox CEV ($\beta \neq 1$, incl.\ $\beta=0$)~\cite{Cox,Bachelier} & Yes & Yes & Yes & \textbf{No} & Yes ($c_2=4$) \\
 Drop (A5) & Merton jump-diffusion~\cite{Merton76} & Yes & Yes & Yes & Yes & \textbf{No} \\
 Domain $\mathcal{D}\to\mathcal{D}_+$ & Carr--Wu ($1<\alpha<2$)~\cite{CarrWu} & Yes & Yes & Yes & Yes & Yes ($c_2=2^\alpha$) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection*{Method of proof and relation to prior work}
-Existing PDE literature on Black--Scholes-type operators works in the opposite direction from ours: Janson and Tysk~\cite{JansonTysk} establish Feynman--Kac representations and boundary uniqueness assuming a second-order local volatility operator is already given; Hoogland and Neumann~\cite{HooglandNeumann} study multi-num\'eraire homogeneity within local semimartingale PDEs; and Barles and Soner~\cite{BarlesSoner} derive nonlinear viscosity PDEs from asymptotic utility maximization under proportional transaction costs.
+\subsection*{Method of proof and relation to PDE pricing literature}
+Prior PDE analyses of Black--Scholes-type operators address complementary questions: Janson and Tysk~\cite{JansonTysk} establish Feynman--Kac stochastic representations of classical solutions under prescribed second-order local volatility operators and appropriate boundary conditions; Hoogland and Neumann~\cite{HooglandNeumann} study multi-num\'eraire scale homogeneity within local Brownian pricing PDEs; and Barles and Soner~\cite{BarlesSoner} derive nonlinear viscosity PDEs from asymptotic utility maximization under proportional transaction costs.
 
-Our proof of Theorem~\ref{thm:main} uses neither measure theory (no Riesz--Markov, L\'evy--Khintchine, or Courr\`ege theorem), nor any topological continuity hypothesis on $\mathcal{G}$, nor negative leverage $p < 0$. Pulling back zero-value, zero-slope payoffs $v_F(S) = F(\ln S) \in \mathcal{D}$ at $S_0 = 1$ defines a positive linear functional $L(F) := \mathcal{G}[F(\ln(\cdot))](1)$ on $\mathcal{L}_0 := \{F \in C^2(\mathbb{R}) : F(0) = F'(0) = 0,\, |F(x)| \le C\cosh(Kx)\}$, on which \textbf{(A5)} at $p = 2$ becomes the single dilation law $L(F(2\cdot)) = c_2 L(F)$. Put $\sigma^2 := L(x^2) \ge 0$ and $H_K(x) := \cosh(Kx) - 1 - \frac{1}{2}K^2 x^2 \ge 0$. If $\sigma^2 > 0$, then $4\sigma^2 = L((2x)^2) = c_2\sigma^2$ pins $c_2 = 4$, and the hyperbolic barrier $H_{2K}(x) - 16 H_K(x) \ge 0$ forces $16 L(H_K) \le L(H_{2K}) = 4 L(H_K)$, hence $L(H_K) = 0$. If instead $\sigma^2 = 0$ (even if $c_2 = 16$), positivity on $(a x + b\sinh(Kx))^2 \ge 0$ forces $L(x\sinh(Kx)) = 0$, and the majorant $0 \le \cosh(Kx) - 1 \le K^2 x^2 + K x\sinh(Kx)$ again yields $L(H_K) = 0$. Majorizing the Taylor remainder $R(x) = F(x) - \frac{1}{2}F''(0)x^2$ globally by $\frac{1}{2}\varepsilon x^2 + B_\delta H_{2M}(x)$ then forces $L(R) = 0$, establishing $L(F) = \frac{1}{2}\sigma^2 F''(0)$ and~\eqref{eq:GBS}. On $\mathcal{D}_+$, by contrast, neither $x^2 = (\ln S)^2$ nor $\cosh(K\ln S) - 1$ is admissible because $S^{-K} \notin \mathcal{D}_+$, allowing Carr--Wu's one-sided jump operator to survive with $c_2 = 2^\alpha \in (2, 4)$.
+Our proof of Theorem~\ref{thm:main} proceeds directly on the zero-jet log-spot space $\mathcal{L}_0 := \{F \in C^2(\mathbb{R}) : F(0) = F'(0) = 0,\, |F(x)| \le C\cosh(Kx)\}$ without measure theory or continuity hypotheses on $\mathcal{G}$. Pulling back $v_F(S) = F(\ln S) \in \mathcal{D}$ at unit spot defines a positive linear functional $L(F) := \mathcal{G}[F(\ln(\cdot))](1)$ obeying $L(F(2\cdot)) = c_2 L(F)$. Put $\sigma^2 := L(x^2) \ge 0$ and $H_K(x) := \cosh(Kx) - 1 - \frac{1}{2}K^2 x^2 \ge 0$. If $\sigma^2 > 0$, testing $x^2$ fixes $c_2 = 4$, and the pointwise barrier $H_{2K}(x) - 16 H_K(x) = \sum_{n=2}^\infty (2^{2n} - 16)\frac{(Kx)^{2n}}{(2n)!} \ge 0$ forces $16 L(H_K) \le L(H_{2K}) = 4 L(H_K)$, hence $L(H_K) = 0$. If $\sigma^2 = 0$, positivity on $(a x + b\sinh(Kx))^2 \ge 0$ forces $L(x\sinh(Kx)) = 0$, and $0 \le \cosh(Kx) - 1 = \int_0^{|Kx|}\sinh t\,dt \le K x\sinh(Kx)$ immediately forces $L(\cosh(Kx) - 1) = L(H_K) = 0$. A global Taylor-remainder sandwich against $\frac{1}{2}\varepsilon x^2 + C_R B_\delta H_{2M}(x)$ then converts $L(H_{2M}) = 0$ into $L(F) = \frac{1}{2}\sigma^2 F''(0)$ for every $F \in \mathcal{L}_0$, whereupon calibration \textbf{(A3)} and scale invariance \textbf{(A4)} transport~\eqref{eq:GBS} to all $v \in \mathcal{D}$ and $S_0 > 0$. On $\mathcal{D}_+$, neither $x^2 = (\ln S)^2$ nor $\cosh(K\ln S) - 1$ belongs to $\mathcal{D}_+$ because $S^{-K} \notin \mathcal{D}_+$, permitting Carr--Wu's one-sided log-stable PIDE to satisfy \textbf{(A1)}--\textbf{(A5)} with $c_2 = 2^\alpha \in (2, 4)$.
 
 \section{Admissible Payoffs and Bregman Carry Decomposition}
-
-We begin by verifying that the payoff space $\mathcal{D}$ in~\eqref{eq:D} is closed under all operations appearing in Axioms~\textbf{(A1)}--\textbf{(A5)}, and by extracting the universal first-order part of $\mathcal{G}$.
 
 \begin{lemma}[Closure of $\mathcal{D}$]\label{lem:closure}
 The space $\mathcal{D}$ is a real vector space containing $g_q(S) = S^q$ for every $q \in \mathbb{R}$. Moreover, for every $v \in \mathcal{D}$, $\lambda > 0$, $S_0 > 0$, and $p \in \mathbb{R} \setminus \{0\}$, the functions $M_\lambda v$, $D_v(\cdot \parallel S_0)$, and $S \mapsto D_v(Y_{p, S_0}(S) \parallel S_0)$ all belong to $\mathcal{D}$.
 \end{lemma}
 
 \begin{proof}
-First note that for every $u > 0$, $(u^{1/2} - u^{-1/2})^2 \ge 0$ implies $u + u^{-1} \ge 2$, and more generally for $0 \le m \le M$, if $u \ge 1$ then $u^m + u^{-m} \le 2 u^m \le 2 u^M < 2(u^M + u^{-M})$, and by $u \leftrightarrow u^{-1}$ symmetry the inequality
+For every $u > 0$, $(u^{1/2} - u^{-1/2})^2 \ge 0$ implies $u + u^{-1} \ge 2$, and for $0 \le m \le M$, if $u \ge 1$ then $u^m + u^{-m} \le 2 u^m \le 2 u^M < 2(u^M + u^{-M})$, so by $u \leftrightarrow u^{-1}$ symmetry,
 \begin{equation}\label{eq:power-mono}
   u^m + u^{-m} \le 2\bigl(u^M + u^{-M}\bigr)
-  \qquad \forall\, u > 0,\quad 0 \le m \le M,
+  \qquad \forall\, u > 0,\quad 0 \le m \le M.
 \end{equation}
-holds everywhere. Consequently, if $|v_1(S)| \le C_1(S^{M_1} + S^{-M_1})$ and $|v_2(S)| \le C_2(S^{M_2} + S^{-M_2})$, then with $M := \max(M_1, M_2) \ge 1$ we have $|\alpha v_1(S) + \beta v_2(S)| \le 2(|\alpha|C_1 + |\beta|C_2)(S^M + S^{-M})$, so $\mathcal{D}$ is a vector space. For any $q \in \mathbb{R}$, $g_q \in C^\infty((0,\infty))$ satisfies $|g_q(S)| \le S^M + S^{-M}$ with $M := \max(1, |q|)$, so $g_q \in \mathcal{D}$; in particular $\mathbf{1} = g_0 \in \mathcal{D}$ and $\mathrm{id} = g_1 \in \mathcal{D}$.
+Thus if $|v_1(S)| \le C_1(S^{M_1} + S^{-M_1})$ and $|v_2(S)| \le C_2(S^{M_2} + S^{-M_2})$, then with $M := \max(M_1, M_2) \ge 1$ we have $|\alpha v_1(S) + \beta v_2(S)| \le 2(|\alpha|C_1 + |\beta|C_2)(S^M + S^{-M})$, so $\mathcal{D}$ is a vector space containing $g_q$ ($M := \max(1, |q|)$), $\mathbf{1} = g_0$, and $\mathrm{id} = g_1$.
 
-Let $v \in \mathcal{D}$ satisfy $|v(S)| \le C(S^M + S^{-M})$ with $M \ge 1$. Then $M_\lambda v \in C^2((0,\infty))$ satisfies $|v(\lambda S)| \le C\max(\lambda^M, \lambda^{-M})(S^M + S^{-M})$, so $M_\lambda v \in \mathcal{D}$. Since $\mathbf{1}, \mathrm{id} \in \mathcal{D}$ and $\mathcal{D}$ is a vector space, $D_v(\cdot \parallel S_0) = v - (v(S_0) - S_0 v'(S_0))\mathbf{1} - v'(S_0)\mathrm{id} \in \mathcal{D}$. Finally, for $p \in \mathbb{R} \setminus \{0\}$, $Y_{p, S_0}(S) = S_0^{1-p} g_p(S) \in \mathcal{D} \cap C^\infty((0,\infty))$ takes values in $(0,\infty)$, so $v \circ Y_{p, S_0} \in C^2((0,\infty))$ by the chain rule, and $|v(Y_{p, S_0}(S))| \le C(S_0^{M(1-p)} S^{pM} + S_0^{-M(1-p)} S^{-pM}) \le C'(S^{M'} + S^{-M'})$ with $M' := \max(1, |p|M)$ and $C' := 2C\max(S_0^{M(1-p)}, S_0^{-M(1-p)})$ by~\eqref{eq:power-mono}. Hence $v \circ Y_{p, S_0} \in \mathcal{D}$, and since $\mathbf{1}, Y_{p, S_0} \in \mathcal{D}$, $D_v(Y_{p, S_0}(\cdot) \parallel S_0)$ lies in $\mathcal{D}$.
+If $v \in \mathcal{D}$ satisfies $|v(S)| \le C(S^M + S^{-M})$ ($M \ge 1$), then $|v(\lambda S)| \le C\max(\lambda^M, \lambda^{-M})(S^M + S^{-M})$, so $M_\lambda v \in \mathcal{D}$, and $D_v(\cdot \parallel S_0) = v - (v(S_0) - S_0 v'(S_0))\mathbf{1} - v'(S_0)\mathrm{id} \in \mathcal{D}$. For $p \in \mathbb{R} \setminus \{0\}$, $Y_{p, S_0}(S) = S_0^{1-p} g_p(S) \in \mathcal{D} \cap C^\infty((0,\infty))$ takes values in $(0,\infty)$, so $v \circ Y_{p, S_0} \in C^2((0,\infty))$ satisfies $|v(Y_{p, S_0}(S))| \le C'(S^{M'} + S^{-M'})$ with $M' := \max(1, |p|M)$ and $C' := 2C\max(S_0^{M(1-p)}, S_0^{-M(1-p)})$ by~\eqref{eq:power-mono}, placing $D_v(Y_{p, S_0}(\cdot) \parallel S_0)$ in $\mathcal{D}$.
 \end{proof}
 
 \begin{lemma}[Bregman carry decomposition and power eigenvalues]\label{lem:bregman}
@@ -204,12 +213,10 @@ Assume $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0, \infty)}$ satisfies \textb
 \end{lemma}
 
 \begin{proof}
-By~\eqref{eq:Bregman}, $v = (v(S_0) - S_0 v'(S_0))\mathbf{1} + v'(S_0)\mathrm{id} + D_v(\cdot \parallel S_0)$ in $\mathcal{D}$. Applying \textbf{(A1)} and \textbf{(A3)} at $S_0$ gives $\mathcal{G}[v](S_0) = (v(S_0) - S_0 v'(S_0))(-r) + v'(S_0)\cdot 0 + \mathcal{G}[D_v(\cdot \parallel S_0)](S_0)$, which is~\eqref{eq:breg-decomp}. Next, for any $\lambda > 0$ and $q \in \mathbb{R}$, we have $(M_\lambda g_q)(S) = (\lambda S)^q = \lambda^q g_q(S)$, so $M_\lambda g_q = \lambda^q g_q$. Evaluating \textbf{(A4)} at $S = 1$ and using \textbf{(A1)} yields $\mathcal{G}[g_q](\lambda) = \mathcal{G}[M_\lambda g_q](1) = \lambda^q \mathcal{G}[g_q](1) = \psi(q)\lambda^q$; renaming $\lambda$ to $S$ gives the first identity in~\eqref{eq:power-eig}. By \textbf{(A3)}, $\psi(0) = \mathcal{G}[\mathbf{1}](1) = -r$ and $\psi(1) = \mathcal{G}[\mathrm{id}](1) = 0$, whence $\kappa(0) = \kappa(1) = 0$. Finally, applying~\eqref{eq:breg-decomp} to $v = g_q$ at $S_0 = 1$ (where $g_q(1) = 1$ and $g_q'(1) = q$) gives $\psi(q) = r q - r + \mathcal{G}[D_{g_q}(\cdot \parallel 1)](1)$, which rearranges to $\mathcal{G}[D_{g_q}(\cdot \parallel 1)](1) = \psi(q) + r(1 - q) = \kappa(q)$.
+By~\eqref{eq:Bregman}, $v = (v(S_0) - S_0 v'(S_0))\mathbf{1} + v'(S_0)\mathrm{id} + D_v(\cdot \parallel S_0)$ in $\mathcal{D}$; applying \textbf{(A1)} and \textbf{(A3)} at $S_0$ gives~\eqref{eq:breg-decomp}. For $\lambda > 0$ and $q \in \mathbb{R}$, $M_\lambda g_q = \lambda^q g_q$, so \textbf{(A4)} and \textbf{(A1)} at $S = 1$ give $\mathcal{G}[g_q](\lambda) = \mathcal{G}[M_\lambda g_q](1) = \lambda^q\psi(q)$. By \textbf{(A3)}, $\psi(0) = -r$ and $\psi(1) = 0$, so $\kappa(0) = \kappa(1) = 0$, and evaluating~\eqref{eq:breg-decomp} at $v = g_q$, $S_0 = 1$ yields $\mathcal{G}[D_{g_q}(\cdot \parallel 1)](1) = \psi(q) + r(1 - q) = \kappa(q)$.
 \end{proof}
 
 \section{Log-Spot Pullback, Hyperbolic Barriers, and Proof of Theorem~\ref{thm:main}}\label{sec:proof}
-
-We now show that on the two-sided power-growth space $\mathcal{D}$, Axioms \textbf{(A1)}, \textbf{(A2)}, and the single positive dilation \textbf{(A5)} ($p = 2$) determine $\mathcal{G}[D_w(\cdot \parallel 1)](1)$ completely via elementary hyperbolic majorants in log-spot coordinates $x = \ln S$.
 
 Define the zero-value, zero-slope log-spot space
 \begin{equation}\label{eq:L0}
@@ -230,139 +237,93 @@ Assume $\mathcal{G} : \mathcal{D} \to \mathbb{R}^{(0,\infty)}$ satisfies \textbf
 \end{lemma}
 
 \begin{proof}
-(1) For $F \in \mathcal{L}_0$, $v_F = F \circ \ln \in C^2((0,\infty))$ satisfies $|v_F(S)| \le C\cosh(K\ln S) = \frac{C}{2}(S^K + S^{-K})$, so $v_F \in \mathcal{D}$, and $v_F(1) = F(0) = 0$, $v_F'(1) = F'(0) = 0$. Since $Y_{2,1}(S) = S^2$ satisfies $\ln(Y_{2,1}(S)) = 2\ln S$, we have $D_{v_F}(S \parallel 1) = F(\ln S)$ and $D_{v_F}(Y_{2,1}(S) \parallel 1) = F(2\ln S)$. Linearity of $L$ follows from \textbf{(A1)}; if $F \in \mathcal{L}_0$ satisfies $F \ge 0$ on $\mathbb{R}$, then $v_F \ge 0$ on $(0,\infty)$ and $v_F(1) = 0$, so $L(F) \ge 0$ by \textbf{(A2)} at $S_0 = 1$; and~\eqref{eq:L-dil} is \textbf{(A5)} applied to $v_F$ at $S_0 = 1$. Notice also that for any $m \in \mathbb{Z}_{\ge 2}$, $|x|^m \le m!\,\cosh(x)$ (from $\cosh x = \sum_{n=0}^\infty x^{2n}/(2n)!$ on $|x| \ge 1$ and $|x|^m \le 1 \le \cosh x$ on $|x| < 1$), so $x^2 \in \mathcal{L}_0$, $L(x^2) \ge 0$, and $H_K \in \mathcal{L}_0$ for all $K > 0$.
+(1) For $F \in \mathcal{L}_0$, $v_F = F \circ \ln \in C^2((0,\infty))$ satisfies $|v_F(S)| \le C\cosh(K\ln S) = \frac{C}{2}(S^K + S^{-K})$, so $v_F \in \mathcal{D}$ with $v_F(1) = F(0) = 0$ and $v_F'(1) = F'(0) = 0$. Since $\ln(Y_{2,1}(S)) = 2\ln S$, $D_{v_F}(S \parallel 1) = F(\ln S)$ and $D_{v_F}(Y_{2,1}(S) \parallel 1) = F(2\ln S)$. Linearity of $L$, positivity, and~\eqref{eq:L-dil} follow from \textbf{(A1)}, \textbf{(A2)}, and \textbf{(A5)} at $S_0 = 1$. Since $|x|^m \le m!\,\cosh x$ ($m \ge 2$), $x^2 \in \mathcal{L}_0$ ($L(x^2) \ge 0$) and $H_K \in \mathcal{L}_0$ for all $K > 0$.
 
-(2) Fix $K > 0$. Since $H_1(0) = H_1'(0) = H_1''(0) = H_1'''(0) = 0$ and $H_1^{(4)}(y) = \cosh y \ge 1$ for all $y \in \mathbb{R}$, four-fold integration from $0$ to $y$ yields $H_1(y) \ge \frac{1}{24}y^4 \ge 0$, so $H_K(x) = H_1(Kx) \ge 0$ and hence $L(H_K) \ge 0$. Notice also that $H_K(2x) = H_1(2Kx) = H_{2K}(x)$, so~\eqref{eq:L-dil} gives $L(H_{2K}) = c_2 L(H_K)$. We distinguish two exhaustive cases according to $\sigma^2 = L(x^2) \ge 0$:
+(2) Fix $K > 0$. Expanding $\cosh(Kx)$ in even powers gives $H_K(x) = \sum_{n=2}^\infty \frac{(Kx)^{2n}}{(2n)!} \ge 0$, so $L(H_K) \ge 0$, while $H_K(2x) = H_{2K}(x)$ gives $L(H_{2K}) = c_2 L(H_K)$ by~\eqref{eq:L-dil}. We consider two exhaustive cases:
 \begin{itemize}
-  \item \emph{Case 1: $\sigma^2 = L(x^2) > 0$.} Applying~\eqref{eq:L-dil} to $F(x) = x^2$ gives $4\sigma^2 = L(4x^2) = c_2\sigma^2$, forcing $c_2 = 4$. Now consider the barrier function
+  \item \emph{Case 1: $\sigma^2 = L(x^2) > 0$.} Applying~\eqref{eq:L-dil} to $F(x) = x^2$ gives $4\sigma^2 = L(4x^2) = c_2\sigma^2$, forcing $c_2 = 4$. Moreover, for every $x \in \mathbb{R}$,
   \[
-    \Phi_{\mathrm{bar}}(y) := H_2(y) - 16 H_1(y) = \cosh(2y) - 16\cosh y + 15 + 6y^2 .
+    H_{2K}(x) - 16 H_K(x)
+    = \sum_{n=2}^\infty \bigl(2^{2n} - 16\bigr)\frac{(Kx)^{2n}}{(2n)!} \;\ge\; 0
   \]
-  Direct differentiation gives $\Phi_{\mathrm{bar}}(0) = \Phi_{\mathrm{bar}}'(0) = \Phi_{\mathrm{bar}}''(0) = \Phi_{\mathrm{bar}}'''(0) = 0$ and
+  pointwise (without applying $L$ term by term; equivalently, $\Phi_{\mathrm{bar}}(y) := H_2(y) - 16 H_1(y)$ vanishes to third order at $0$ and satisfies $\Phi_{\mathrm{bar}}^{(4)}(y) = 16(2\cosh y + 1)(\cosh y - 1) \ge 0$). Positivity of $L$ and $c_2 = 4$ give $16 L(H_K) \le L(H_{2K}) = 4 L(H_K)$, whence $12 L(H_K) \le 0$ and $L(H_K) = 0$.
+  \item \emph{Case 2: $\sigma^2 = L(x^2) = 0$.} For any $a, b \in \mathbb{R}$, $f_{a,b}(x) := (a x + b\sinh(Kx))^2 \in \mathcal{L}_0$ satisfies $f_{a,b} \ge 0$, so $0 \le L(f_{a,b}) = 2ab\,L(x\sinh(Kx)) + b^2 L(\sinh^2(Kx))$ for all $a, b \in \mathbb{R}$, forcing $L(x\sinh(Kx)) = 0$. Because $\sinh t$ increases on $[0, |y|]$, every $y \in \mathbb{R}$ satisfies
   \[
-    \Phi_{\mathrm{bar}}^{(4)}(y) = 16\bigl(\cosh(2y) - \cosh y\bigr)
-    = 16\bigl(2\cosh^2 y - \cosh y - 1\bigr)
-    = 16(2\cosh y + 1)(\cosh y - 1) \ge 0
+    0 \;\le\; \cosh y - 1 = \int_0^{|y|} \sinh t\,dt \;\le\; |y|\sinh|y| = y\sinh y.
   \]
-  for all $y \in \mathbb{R}$. Integrating four times from $0$ to $y = Kx$ shows $H_{2K}(x) - 16 H_K(x) = \Phi_{\mathrm{bar}}(Kx) \ge 0$ for all $x \in \mathbb{R}$. Positivity of $L$ and $c_2 = 4$ therefore yield
-  \[
-    16\,L(H_K) \le L(H_{2K}) = 4\,L(H_K) \quad\Longrightarrow\quad 12\,L(H_K) \le 0,
-  \]
-  which together with $L(H_K) \ge 0$ forces $L(H_K) = 0$. (Notice as an alternative check at $c_2 = 16$ on monomials: $(16 - c_2)L(x^4) = 0$ gives $L(x^4) = 0$ whenever $c_2 \neq 16$, while if $c_2 = 16$ then $(4 - 16)L(x^2) = 0 \implies L(x^2) = 0$ and positivity on $(a x + b x^3)^2 \ge 0$ gives $L(x^4)^2 \le L(x^2)L(x^6) = 0$; Case~2 below extends this directly to exponential tails.)
-  \item \emph{Case 2: $\sigma^2 = L(x^2) = 0$.} Here we do not even need~\eqref{eq:L-dil}. For any $a, b \in \mathbb{R}$, the function $f_{a,b}(x) := (a x + b\sinh(Kx))^2 = a^2 x^2 + 2ab\,x\sinh(Kx) + b^2\sinh^2(Kx)$ lies in $\mathcal{L}_0$ (as $f_{a,b}(0) = f_{a,b}'(0) = 0$ and $|x\sinh(Kx)| \le \cosh x\cosh(Kx) \le \cosh((K+1)x)$) and satisfies $f_{a,b} \ge 0$ on $\mathbb{R}$. Hence
-  \[
-  \begin{aligned}
-    0 \le L(f_{a,b}) &= a^2 L(x^2) + 2ab\,L\bigl(x\sinh(Kx)\bigr) + b^2 L\bigl(\sinh^2(Kx)\bigr) \\
-      &= 2ab\,L\bigl(x\sinh(Kx)\bigr) + b^2 L\bigl(\sinh^2(Kx)\bigr)
-  \end{aligned}
-  \]
-  for all $a, b \in \mathbb{R}$, which forces $L(x\sinh(Kx)) = 0$. Next, for every $y \in \mathbb{R}$, note that $y\sinh y \ge 0$; if $|y| \ge 1$, then $y\sinh y = |y|\sinh|y| \ge \sinh|y| = \cosh y - e^{-|y|} > \cosh y - 1$, whereas if $|y| < 1$, then $\cosh y - 1 = \sum_{n=1}^\infty y^{2n}/(2n)! \le (\cosh 1 - 1)y^2 < y^2$. Setting $y = Kx$ gives the global majorant
-  \[
-    0 \le \cosh(Kx) - 1 \le K^2 x^2 + K x\sinh(Kx) \qquad \forall\, x \in \mathbb{R}.
-  \]
-  Applying $L$ yields $0 \le L(\cosh(Kx) - 1) \le K^2 L(x^2) + K L(x\sinh(Kx)) = 0$, so $L(\cosh(Kx) - 1) = 0$ and $L(H_K) = L(\cosh(Kx) - 1) - \frac{1}{2}K^2 L(x^2) = 0$.
+  Setting $y = Kx$ gives $0 \le \cosh(Kx) - 1 \le K x\sinh(Kx)$ on $\mathbb{R}$, so positivity of $L$ forces $0 \le L(\cosh(Kx) - 1) \le K L(x\sinh(Kx)) = 0$, yielding $L(H_K) = L(\cosh(Kx) - 1) - \frac{1}{2}K^2 L(x^2) = 0$.
 \end{itemize}
 
-(3) Let $F \in \mathcal{L}_0$ satisfy $|F(x)| \le C\cosh(Mx)$ ($M \ge 1$), and write $F(x) = \frac{1}{2}F''(0)x^2 + R(x)$, so $R \in \mathcal{L}_0$ satisfies $R(0) = R'(0) = R''(0) = 0$ and $|R(x)| \le C_R\cosh(Mx)$ with $C_R := C + |F''(0)|$. Fix any $\varepsilon > 0$. By Taylor's theorem at $x = 0$, there exists $\delta > 0$ such that $|R(x)| \le \frac{1}{2}\varepsilon x^2$ whenever $|x| < \delta$. Meanwhile, using $\cosh(2y) - 1 = 2(\cosh y - 1)^2 + 4(\cosh y - 1)$, we have the exact algebraic identity
+(3) Let $F \in \mathcal{L}_0$ satisfy $|F(x)| \le C\cosh(Mx)$ ($M \ge 1$), and write $F(x) = \frac{1}{2}F''(0)x^2 + R(x)$, so $R \in \mathcal{L}_0$ satisfies $R(0) = R'(0) = R''(0) = 0$ and $|R(x)| \le C_R\cosh(Mx)$ ($C_R := C + |F''(0)|$). Given $\varepsilon > 0$, Taylor's theorem at $0$ supplies $\delta > 0$ with $|R(x)| \le \frac{1}{2}\varepsilon x^2$ on $|x| < \delta$. Using
 \begin{equation}\label{eq:H2-H1}
-  H_2(y) = 4 H_1(y) + 2(\cosh y - 1)^2 \ge 2(\cosh y - 1)^2 \qquad \forall\, y \in \mathbb{R}.
+  H_2(y) = 4 H_1(y) + 2(\cosh y - 1)^2 \ge 2(\cosh y - 1)^2 \qquad \forall\, y \in \mathbb{R},
 \end{equation}
-For $|x| \ge \delta$, $\cosh(Mx) - 1 \ge \eta_\delta := \cosh(M\delta) - 1 > 0$, so~\eqref{eq:H2-H1} at $y = Mx$ gives
-\[
-  \frac{\cosh(Mx)}{H_{2M}(x)} \le \frac{(\cosh(Mx) - 1) + 1}{2(\cosh(Mx) - 1)^2}
-  \le \frac{1}{2\eta_\delta} + \frac{1}{2\eta_\delta^2} =: B_\delta < \infty
-  \qquad \forall\, |x| \ge \delta .
-\]
-Consequently, $|R(x)| \le \frac{1}{2}\varepsilon x^2 + C_R B_\delta H_{2M}(x)$ for \emph{all} $x \in \mathbb{R}$. Since both $B_\varepsilon(x) \pm R(x) \ge 0$ lie in $\mathcal{L}_0$ (where $B_\varepsilon(x) := \frac{1}{2}\varepsilon x^2 + C_R B_\delta H_{2M}(x)$), positivity and linearity of $L$ together with $L(H_{2M}) = 0$ give $|L(R)| \le L(B_\varepsilon) = \frac{1}{2}\varepsilon\sigma^2$. Letting $\varepsilon \downarrow 0$ yields $L(R) = 0$, whence $L(F) = \frac{1}{2}F''(0)L(x^2) = \frac{1}{2}\sigma^2 F''(0)$.
+for $|x| \ge \delta$ we have $\cosh(Mx) - 1 \ge \eta_\delta := \cosh(M\delta) - 1 > 0$ and hence $\cosh(Mx)/H_{2M}(x) \le \frac{1}{2}\eta_\delta^{-1} + \frac{1}{2}\eta_\delta^{-2} =: B_\delta < \infty$. Thus $|R(x)| \le B_\varepsilon(x) := \frac{1}{2}\varepsilon x^2 + C_R B_\delta H_{2M}(x)$ for all $x \in \mathbb{R}$. Applying $L$ to $B_\varepsilon \pm R \ge 0$ in $\mathcal{L}_0$ with $L(H_{2M}) = 0$ gives $|L(R)| \le \frac{1}{2}\varepsilon\sigma^2$; sending $\varepsilon \downarrow 0$ proves $L(R) = 0$ and $L(F) = \frac{1}{2}\sigma^2 F''(0)$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-$(3) \Longrightarrow (2)$: Let $\mathcal{G}_{\mathrm{BS}}[v](S) := \frac{1}{2}\sigma^2 S^2 v''(S) + r S v'(S) - r v(S)$ with $\sigma \ge 0$. Linearity \textbf{(A1)} is immediate. If $w \in \mathcal{D}$ satisfies $w \ge 0$ on $(0,\infty)$ and $w(S_0) = 0$ at $S_0 > 0$, then $S_0$ is an interior minimum of $w$, so $w'(S_0) = 0$ and $w''(S_0) \ge 0$, whence $\mathcal{G}_{\mathrm{BS}}[w](S_0) = \frac{1}{2}\sigma^2 S_0^2 w''(S_0) \ge 0$, verifying \textbf{(A2)}. Direct evaluation gives $\mathcal{G}_{\mathrm{BS}}[\mathbf{1}] = -r$ and $\mathcal{G}_{\mathrm{BS}}[\mathrm{id}](S) = r S - r S = 0$, verifying \textbf{(A3)}. For $\lambda > 0$, $(M_\lambda v)'(S) = \lambda v'(\lambda S)$ and $(M_\lambda v)''(S) = \lambda^2 v''(\lambda S)$, so $\mathcal{G}_{\mathrm{BS}}[M_\lambda v](S) = \mathcal{G}_{\mathrm{BS}}[v](\lambda S)$, verifying \textbf{(A4)}. Finally, fix $v \in \mathcal{D}$, $S_0 > 0$, and \emph{any} $p \in \mathbb{R} \setminus \{0\}$, and set $f(S) := D_v(Y_{p, S_0}(S) \parallel S_0)$. Using $Y_{p, S_0}(S_0) = S_0$ and $Y'_{p, S_0}(S_0) = p$, differentiating $f(S) = v(Y_{p, S_0}(S)) - v(S_0) - v'(S_0)(Y_{p, S_0}(S) - S_0)$ gives $f(S_0) = 0$,
+$(3) \Longrightarrow (2)$: Let $\mathcal{G}_{\mathrm{BS}}[v](S) := \frac{1}{2}\sigma^2 S^2 v''(S) + r S v'(S) - r v(S)$ ($\sigma \ge 0$). Axioms \textbf{(A1)}--\textbf{(A4)} follow by direct evaluation (an interior minimum $w(S_0) = 0$ of $w \ge 0$ satisfies $w'(S_0) = 0$ and $w''(S_0) \ge 0$). For any $v \in \mathcal{D}$, $S_0 > 0$, and $p \in \mathbb{R} \setminus \{0\}$, setting $f(S) := D_v(Y_{p, S_0}(S) \parallel S_0)$ with $Y_{p, S_0}(S_0) = S_0$ and $Y'_{p, S_0}(S_0) = p$ gives $f(S_0) = 0$,
 \begin{align}
   f'(S) &= \bigl(v'(Y_{p, S_0}(S)) - v'(S_0)\bigr)Y'_{p, S_0}(S)
   \quad\Longrightarrow\quad f'(S_0) = 0, \label{eq:f-d1}\\
   f''(S_0) &= v''(S_0)\bigl(Y'_{p, S_0}(S_0)\bigr)^2 + \bigl(v'(S_0) - v'(S_0)\bigr)Y''_{p, S_0}(S_0)
-  = p^2 v''(S_0). \label{eq:f-d2}
+  = p^2 v''(S_0), \label{eq:f-d2}
 \end{align}
-Taking $p = 1$ gives $D_v(S_0 \parallel S_0) = 0$, $\partial_S|_{S_0}D_v(S \parallel S_0) = 0$, and $\partial_{SS}|_{S_0}D_v(S \parallel S_0) = v''(S_0)$, so $\mathcal{G}_{\mathrm{BS}}[f](S_0) = \frac{1}{2}\sigma^2 S_0^2 p^2 v''(S_0) = p^2 \mathcal{G}_{\mathrm{BS}}[D_v(\cdot \parallel S_0)](S_0)$, verifying (2) with $c(p) = p^2 \ge 0$ (and if $\sigma > 0$, evaluating at $v = g_2$ forces $c(p) = p^2$ uniquely).
+so $\mathcal{G}_{\mathrm{BS}}[f](S_0) = p^2 \mathcal{G}_{\mathrm{BS}}[D_v(\cdot \parallel S_0)](S_0)$ with $c(p) = p^2$ (unique when $\sigma > 0$).
 
-$(2) \Longrightarrow (1)$: Immediate by specializing $p = 2$.
+$(2) \Longrightarrow (1)$: Specialize $p = 2$.
 
-$(1) \Longrightarrow (3)$: Assume $\mathcal{G}$ satisfies \textbf{(A1)}--\textbf{(A5)}, and put $\sigma := \sqrt{\mathcal{G}[(\ln(\cdot))^2](1)} \ge 0$ as in Lemma~\ref{lem:logspot}. Fix any $v \in \mathcal{D}$ and $S_0 > 0$, and put $w := M_{S_0}v \in \mathcal{D}$ (so $w(u) = v(S_0 u)$, $w(1) = v(S_0)$, $w'(1) = S_0 v'(S_0)$, and $w''(1) = S_0^2 v''(S_0)$). By \textbf{(A4)} and Lemma~\ref{lem:bregman}(1) at $S = 1$,
-\[
-  \mathcal{G}[v](S_0) = \mathcal{G}[M_{S_0}v](1) = \mathcal{G}[w](1)
-  = r S_0 v'(S_0) - r v(S_0) + \mathcal{G}\bigl[D_w(\cdot \parallel 1)\bigr](1).
-\]
-Now define $F(x) := D_w(e^x \parallel 1) = w(e^x) - w(1) - w'(1)(e^x - 1)$ for $x \in \mathbb{R}$. Since $w \in \mathcal{D}$ satisfies $|w(u)| \le C(u^M + u^{-M}) = 2C\cosh(M\ln u)$ ($M \ge 1$) and $e^{|x|} \le 2\cosh(Mx)$, we have $F \in \mathcal{L}_0$ with $v_F(u) = F(\ln u) = D_w(u \parallel 1)$, $F'(x) = (w'(e^x) - w'(1))e^x$, and $F''(0) = w''(1) = S_0^2 v''(S_0)$. Applying Lemma~\ref{lem:logspot}(3) gives $\mathcal{G}[D_w(\cdot \parallel 1)](1) = L(F) = \frac{1}{2}\sigma^2 S_0^2 v''(S_0)$, establishing~\eqref{eq:GBS} (and evaluating~\eqref{eq:GBS} on $D_{g_{-1}}(S \parallel 1) = S^{-1} + S - 2$ at $S = 1$ gives $\sigma^2 = \mathcal{G}[D_{g_{-1}}(\cdot \parallel 1)](1)$ as well).
+$(1) \Longrightarrow (3)$: Put $\sigma := \sqrt{\mathcal{G}[(\ln(\cdot))^2](1)} \ge 0$. For $v \in \mathcal{D}$ and $S_0 > 0$, put $w := M_{S_0}v \in \mathcal{D}$, so $w(1) = v(S_0)$, $w'(1) = S_0 v'(S_0)$, and $w''(1) = S_0^2 v''(S_0)$. By \textbf{(A4)} and Lemma~\ref{lem:bregman}(1) at $S = 1$, $\mathcal{G}[v](S_0) = \mathcal{G}[w](1) = r S_0 v'(S_0) - r v(S_0) + \mathcal{G}[D_w(\cdot \parallel 1)](1)$. Setting $F(x) := D_w(e^x \parallel 1) \in \mathcal{L}_0$ gives $F''(0) = w''(1) = S_0^2 v''(S_0)$, and Lemma~\ref{lem:logspot}(3) yields $\mathcal{G}[D_w(\cdot \parallel 1)](1) = L(F) = \frac{1}{2}\sigma^2 S_0^2 v''(S_0)$, proving~\eqref{eq:GBS} (with $\mathcal{G}[D_{g_{-1}}(\cdot \parallel 1)](1) = \sigma^2$).
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:semigroup}]
-(a) Linearity of $P_\tau$ implies \textbf{(A1)} for $\mathcal{G}$. If $w \in \mathcal{D}$ satisfies $w \ge 0$ and $w(S_0) = 0$, then $(P_\tau w)(S_0) \ge 0 = w(S_0)$ for $\tau > 0$, so $\mathcal{G}[w](S_0) \ge 0$, giving \textbf{(A2)}. Differentiating (2) and (3) at $\tau = 0^+$ gives \textbf{(A3)} and \textbf{(A4)}. For (4), write $f := D_v(Y_{2,S_0}(\cdot)\parallel S_0)$ and $u := D_v(\cdot\parallel S_0)$, noting $f(S_0) = u(S_0) = 0$. Dividing $(P_\tau f)(S_0) = (P_{c_2\tau} u)(S_0) + o(\tau)$ by $\tau > 0$ and sending $\tau \downarrow 0$ yields \textbf{(A5)}, because when $c_2 > 0$,
-\[
-  \frac{(P_{c_2\tau} u)(S_0) - u(S_0)}{\tau}
-  = c_2 \cdot \frac{(P_{c_2\tau} u)(S_0) - u(S_0)}{c_2\tau}
-  \xrightarrow{\;\tau\downarrow 0\;} c_2\,\mathcal{G}[u](S_0),
-\]
-while when $c_2 = 0$, $P_0 u = u$ gives $(P_0 u)(S_0) = u(S_0) = 0$. Theorem~\ref{thm:main} therefore identifies $\mathcal{G}$ with~\eqref{eq:GBS} on $\mathcal{D}$ (with $c_2 = 4$ whenever $\sigma > 0$).
+(a) Linearity and positivity of $P_\tau$ imply \textbf{(A1)} and \textbf{(A2)}, and differentiating (2) and (3) at $\tau = 0^+$ yields \textbf{(A3)} and \textbf{(A4)}. In (4), $f := D_v(Y_{2,S_0}(\cdot)\parallel S_0)$ and $u := D_v(\cdot\parallel S_0)$ satisfy $f(S_0) = u(S_0) = 0$; dividing $(P_\tau f)(S_0) = (P_{c_2\tau} u)(S_0) + o(\tau)$ by $\tau > 0$ and sending $\tau \downarrow 0$ gives $\mathcal{G}[f](S_0) = c_2\mathcal{G}[u](S_0)$ both for $c_2 > 0$ (rescaling by $c_2\tau$) and for $c_2 = 0$ (since $P_0 u = u$ vanishes at $S_0$), verifying \textbf{(A5)} and hence~\eqref{eq:GBS} by Theorem~\ref{thm:main}.
 
-(b) Under the additional smoothness and semigroup-orbit hypotheses on $V(t, S) = (P_{T-t}g)(S)$, fix $t \in (0, T)$ and $S > 0$. For $0 < h \le t$, setting $s := t - h \in [0, t)$ in $P_{T-s}g = P_{t-s}P_{T-t}g$ gives $V(t - h, S) = (P_h V(t, \cdot))(S)$ with $V(t, \cdot) \in \mathcal{D}$. Subtracting $V(t, S)$, dividing by $h$, and sending $h \downarrow 0$ yields $-\partial_t V(t, S) = \mathcal{G}[V(t, \cdot)](S)$ on $(0, T) \times (0, \infty)$; since $V \in C^{1,2}([0, T) \times (0, \infty))$ and $\mathcal{G}$ is given by~\eqref{eq:GBS}, continuity in $t$ extends~\eqref{eq:BS} to $t = 0$.
+(b) For $t \in (0, T)$, $S > 0$, and $0 < h \le t$, setting $s := t - h$ in $P_{T-s}g = P_{t-s}P_{T-t}g$ gives $V(t - h, S) = (P_h V(t, \cdot))(S)$ with $V(t, \cdot) \in \mathcal{D}$; dividing $V(t - h, S) - V(t, S)$ by $h$ and letting $h \downarrow 0$ yields $-\partial_t V(t, S) = \mathcal{G}[V(t, \cdot)](S)$, and $C^{1,2}$ continuity extends~\eqref{eq:BS} to $t = 0$.
 \end{proof}
 
-\section{Logical Independence and Domain-Sharpness Counterexamples}\label{sec:sharp}
-
-We conclude by proving Theorem~\ref{thm:sharp}, verifying each row of Table~\ref{tab:independence}.
+\section{Mutual Independence and One-Sided Domain Counterexamples}\label{sec:sharp}
 
 \begin{proof}[Proof of Theorem~\ref{thm:sharp}]
-Throughout (1)--(4), for any $v \in \mathcal{D}$, $S_0 > 0$, and $p \in \mathbb{R} \setminus \{0\}$, put $f(S) := D_v(Y_{p, S_0}(S) \parallel S_0)$ and $d(S) := D_v(S \parallel S_0)$; by~\eqref{eq:f-d1}--\eqref{eq:f-d2}, $f(S_0) = d(S_0) = 0$, $f'(S_0) = d'(S_0) = 0$, and $f''(S_0) = p^2 v''(S_0) = p^2 d''(S_0)$.
+Throughout (1)--(4), for $v \in \mathcal{D}$, $S_0 > 0$, and $p \in \mathbb{R} \setminus \{0\}$, $f(S) := D_v(Y_{p, S_0}(S) \parallel S_0)$ and $d(S) := D_v(S \parallel S_0)$ satisfy $f(S_0) = d(S_0) = f'(S_0) = d'(S_0) = 0$ and $f''(S_0) = p^2 d''(S_0)$ by~\eqref{eq:f-d1}--\eqref{eq:f-d2}.
 
-\emph{(1) Nonlinear BSB operator.} For $g_2(S) = S^2$, we have $\mathcal{G}_{\mathrm{BSB}}[g_2 + (-g_2)](1) = 0$, whereas $\mathcal{G}_{\mathrm{BSB}}[g_2](1) = \overline{\sigma}^2 + r$ and $\mathcal{G}_{\mathrm{BSB}}[-g_2](1) = -\underline{\sigma}^2 - r$ sum to $\overline{\sigma}^2 - \underline{\sigma}^2 > 0$, so \textbf{(A1)} fails. Axioms \textbf{(A2)} and \textbf{(A3)} hold as in Theorem~\ref{thm:main}, and for $\lambda > 0$, $\Sigma(\lambda^2 v''(\lambda S)) = \Sigma(v''(\lambda S))$ gives \textbf{(A4)}. For \textbf{(A5)} (and all $p \neq 0$), since $p^2 > 0$, $f''(S_0) = p^2 d''(S_0)$ has the same sign as $d''(S_0)$, so $\Sigma(f''(S_0)) = \Sigma(d''(S_0))$, giving $\mathcal{G}_{\mathrm{BSB}}[f](S_0) = p^2 \mathcal{G}_{\mathrm{BSB}}[d](S_0)$.
+\emph{(1) Uncertain-volatility BSB operator~\cite{ALP}.} On $g_2(S) = S^2$, $\mathcal{G}_{\mathrm{BSB}}[g_2 + (-g_2)](1) = 0 \neq \overline{\sigma}^2 - \underline{\sigma}^2 = \mathcal{G}_{\mathrm{BSB}}[g_2](1) + \mathcal{G}_{\mathrm{BSB}}[-g_2](1)$, violating \textbf{(A1)}. Axioms \textbf{(A2)}--\textbf{(A4)} hold directly (as $\Sigma(\lambda^2 v''(\lambda S)) = \Sigma(v''(\lambda S))$), and $p^2 > 0$ implies $\Sigma(f''(S_0)) = \Sigma(d''(S_0))$, giving \textbf{(A5)} with $c(p) = p^2$.
 
-\emph{(2) Anti-diffusive operator.} $\mathcal{G}_{-}$ satisfies \textbf{(A1)}, \textbf{(A3)}, \textbf{(A4)}, and \textbf{(A5)} (with $c_2 = 4$) by the same algebra, while $w(S) = (S - 1)^2 \ge 0$ ($w(1) = 0$) gives $\mathcal{G}_{-}[w](1) = -\sigma_0^2 < 0$, violating \textbf{(A2)}.
+\emph{(2) Anti-diffusive operator.} $\mathcal{G}_{-}$ satisfies \textbf{(A1)}, \textbf{(A3)}, \textbf{(A4)}, and \textbf{(A5)} ($c_2 = 4$), while $w(S) = (S - S_0)^2 \ge 0$ ($w(S_0) = 0$) gives $\mathcal{G}_{-}[w](S_0) = -\sigma_0^2 S_0^2 < 0$, violating \textbf{(A2)}.
 
-\emph{(3) Continuous-dividend and rate-shifted operators.} $\mathcal{G}_{\mathrm{div}}$ satisfies \textbf{(A1)}, \textbf{(A2)}, and \textbf{(A4)}. Because $f(S_0) = f'(S_0) = d(S_0) = d'(S_0) = 0$, the modified drift $(r - q_{\mathrm{div}})S_0$ vanishes at $S_0$ on both $f$ and $d$, so $\mathcal{G}_{\mathrm{div}}[f](S_0) = \frac{1}{2}\sigma^2 S_0^2 p^2 v''(S_0) = p^2 \mathcal{G}_{\mathrm{div}}[d](S_0)$, establishing \textbf{(A5)}, and $\mathcal{G}_{\mathrm{div}}[\mathbf{1}] = -r$, whereas $\mathcal{G}_{\mathrm{div}}[\mathrm{id}](S) = -q_{\mathrm{div}} S \neq 0$ violates \textbf{(A3)}. Conversely, for $\tilde{r} \neq r$, $\mathcal{G}_{\tilde{r}}[v](S) = \frac{1}{2}\sigma^2 S^2 v''(S) + \tilde{r} S v'(S) - \tilde{r} v(S)$ satisfies \textbf{(A1)}, \textbf{(A2)}, \textbf{(A4)}, \textbf{(A5)}, and $\mathcal{G}_{\tilde{r}}[\mathrm{id}](S) = \tilde{r} S - \tilde{r} S = 0$, while giving $\mathcal{G}_{\tilde{r}}[\mathbf{1}] = -\tilde{r} \neq -r$.
+\emph{(3) Continuous-dividend and rate-shifted operators.} Both $\mathcal{G}_{\mathrm{div}}$ and $\mathcal{G}_{\tilde{r}}$ satisfy \textbf{(A1)}, \textbf{(A2)}, \textbf{(A4)}, and \textbf{(A5)} ($c_2 = 4$) because $f(S_0) = f'(S_0) = d(S_0) = d'(S_0) = 0$ annihilates first- and zeroth-order terms at $S_0$; $\mathcal{G}_{\mathrm{div}}[\mathbf{1}] = -r$ while $\mathcal{G}_{\mathrm{div}}[\mathrm{id}](S) = -q_{\mathrm{div}} S \neq 0$, whereas $\mathcal{G}_{\tilde{r}}[\mathrm{id}] = 0$ while $\mathcal{G}_{\tilde{r}}[\mathbf{1}] = -\tilde{r} \neq -r$.
 
-\emph{(4) CEV and Bachelier operators.} $\mathcal{G}_{\mathrm{CEV}}$ satisfies \textbf{(A1)}--\textbf{(A3)}, and since $f(S_0) = f'(S_0) = d(S_0) = d'(S_0) = 0$ and $f''(S_0) = p^2 d''(S_0)$, we have $\mathcal{G}_{\mathrm{CEV}}[f](S_0) = \frac{1}{2}\sigma^2 S_0^{2\beta} p^2 d''(S_0) = p^2 \mathcal{G}_{\mathrm{CEV}}[d](S_0)$, verifying \textbf{(A5)}. For $g_2(S) = S^2$ and $\lambda = 2$, $\mathcal{G}_{\mathrm{CEV}}[M_2 g_2](1) = 4\sigma^2 + 4r$ whereas $\mathcal{G}_{\mathrm{CEV}}[g_2](2) = 2^{2\beta}\sigma^2 + 4r \neq 4\sigma^2 + 4r$ since $\beta \neq 1$, violating \textbf{(A4)}.
+\emph{(4) Cox CEV operator ($\beta \neq 1$).} $\mathcal{G}_{\mathrm{CEV}}$ satisfies \textbf{(A1)}--\textbf{(A3)} and $\mathcal{G}_{\mathrm{CEV}}[f](S_0) = \frac{1}{2}\sigma^2 S_0^{2\beta} p^2 d''(S_0) = p^2 \mathcal{G}_{\mathrm{CEV}}[d](S_0)$ (\textbf{(A5)}, $c_2 = 4$), while $\mathcal{G}_{\mathrm{CEV}}[M_2 g_2](1) = 4\sigma^2 + 4r \neq 2^{2\beta}\sigma^2 + 4r = \mathcal{G}_{\mathrm{CEV}}[g_2](2)$ for $\beta \neq 1$, violating \textbf{(A4)}.
 
-\emph{(5) Merton symmetric jump-diffusion.} For any $v \in \mathcal{D}$, $|v(S e^y)| \le C(S^M e^{My} + S^{-M}e^{-My})$ is integrable against $\varphi_\gamma$ on $\mathbb{R}$ because $\varphi_\gamma$ has finite exponential moments of all real orders, so $\mathcal{G}_{\mathrm{Merton}}$ is well-defined and linear (\textbf{(A1)}). Since $\int_{\mathbb{R}} \varphi_\gamma(y)\,dy = 1$ and $\int_{\mathbb{R}} e^y \varphi_\gamma(y)\,dy = e^{-\gamma^2/2 + \gamma^2/2} = 1$, the integral term simplifies to $\lambda(\int_{\mathbb{R}} v(S e^y)\varphi_\gamma(y)\,dy - v(S))$, yielding $\mathcal{G}_{\mathrm{Merton}}[\mathbf{1}] = -r$ and $\mathcal{G}_{\mathrm{Merton}}[\mathrm{id}] = 0$ (\textbf{(A3)}). If $w \ge 0$ and $w(S_0) = 0$, then $w'(S_0) = 0$, $w''(S_0) \ge 0$, and $w(S_0 e^y) \ge 0$, so $\mathcal{G}_{\mathrm{Merton}}[w](S_0) \ge 0$ (\textbf{(A2)}). Scale invariance \textbf{(A4)} is immediate from $(M_\alpha v)(S e^y) = v(\alpha S e^y)$, and $\varphi_\gamma(-y)/\varphi_\gamma(y) = \exp(((y + \gamma^2/2)^2 - (-y + \gamma^2/2)^2)/(2\gamma^2)) = e^y$ verifies the put-call tilt symmetry $\nu(-dy) = e^y\nu(dy)$. On $g_q$, $\int_{\mathbb{R}} e^{qy}\varphi_\gamma(y)\,dy = e^{\frac{1}{2}\gamma^2 q(q-1)}$, so $\kappa_{\mathrm{Merton}}(q) := \mathcal{G}_{\mathrm{Merton}}[D_{g_q}(\cdot\parallel 1)](1) = \frac{1}{2}\sigma^2 q(q - 1) + \lambda(e^{\frac{1}{2}\gamma^2 q(q-1)} - 1)$ satisfies $\kappa_{\mathrm{Merton}}(1 - q) = \kappa_{\mathrm{Merton}}(q)$. Since $D_{g_q}(S^2 \parallel 1) = g_{2q}(S) - q g_2(S) + (q - 1)\mathbf{1}(S)$ evaluates under $\mathcal{G}_{\mathrm{Merton}}$ at $S_0 = 1$ to $\kappa_{\mathrm{Merton}}(2q) - q\kappa_{\mathrm{Merton}}(2)$, if \textbf{(A5)} ($p = 2$) held, testing $q = 2$ and $q = -1$ would require
-\[
-  \frac{\kappa_{\mathrm{Merton}}(4) - 2\kappa_{\mathrm{Merton}}(2)}{\kappa_{\mathrm{Merton}}(2)}
-  = c_2
-  = \frac{\kappa_{\mathrm{Merton}}(-2) + \kappa_{\mathrm{Merton}}(2)}{\kappa_{\mathrm{Merton}}(-1)}.
-\]
-Put $z := e^{\gamma^2} > 1$ ($w := z - 1 > 0$) and $B := \sigma^2 \ge 0$. Since $\kappa_{\mathrm{Merton}}(2) = \kappa_{\mathrm{Merton}}(-1) = B + \lambda(z - 1) > 0$, $\kappa_{\mathrm{Merton}}(4) = 6B + \lambda(z^6 - 1)$, and $\kappa_{\mathrm{Merton}}(-2) = 3B + \lambda(z^3 - 1)$, equating the two numerators yields $0 = \lambda(z^6 - z^3 - 3z + 3) = \lambda(12w^2 + 19w^3 + 15w^4 + 6w^5 + w^6) > 0$, a contradiction. Thus \textbf{(A5)} fails already at $p = 2$.
+\emph{(5) Merton symmetric jump-diffusion.} Because $\varphi_\gamma$ has finite exponential moments of all real orders and $\int_{\mathbb{R}}\varphi_\gamma(y)\,dy = \int_{\mathbb{R}} e^y\varphi_\gamma(y)\,dy = 1$, $\mathcal{G}_{\mathrm{Merton}}$ maps $\mathcal{D} \to \mathbb{R}^{(0,\infty)}$ and satisfies \textbf{(A1)}--\textbf{(A4)} and $\varphi_\gamma(-y)/\varphi_\gamma(y) = e^y$. On $g_q$, $\kappa_{\mathrm{Merton}}(q) := \mathcal{G}_{\mathrm{Merton}}[D_{g_q}(\cdot\parallel 1)](1) = \frac{1}{2}\sigma^2 q(q - 1) + \lambda(e^{\frac{1}{2}\gamma^2 q(q-1)} - 1)$ satisfies $\kappa_{\mathrm{Merton}}(1 - q) = \kappa_{\mathrm{Merton}}(q)$, and $D_{g_q}(S^2 \parallel 1) = g_{2q}(S) - q g_2(S) + (q - 1)\mathbf{1}(S)$ evaluates at $S_0 = 1$ to $\kappa_{\mathrm{Merton}}(2q) - q\kappa_{\mathrm{Merton}}(2)$. If \textbf{(A5)} ($p = 2$) held, equating the multiplier $c_2$ at $q = 2$ and $q = -1$ with $z := e^{\gamma^2} = 1 + w$ ($w > 0$) and $\kappa_{\mathrm{Merton}}(2) = \kappa_{\mathrm{Merton}}(-1) > 0$ would force $0 = \lambda(z^6 - z^3 - 3z + 3) = \lambda(12w^2 + 19w^3 + 15w^4 + 6w^5 + w^6) > 0$, a contradiction.
 
-\emph{(6) Carr--Wu log-stable PIDE on $\mathcal{D}_+$.} Let $v \in \mathcal{D}_+$ with $|v(S)| \le C(1 + S^M)$ ($M \ge 1$). For $y \le -1$, $S e^y \le S$, so $|v(S e^y) - v(S) - S(e^y - 1)v'(S)| \le 2C(1 + S^M) + S|v'(S)|$, which is integrable on $(-\infty, -1]$ against $|y|^{-1-\alpha}$ since $\alpha > 0$. For $y \in [-1, 0)$, Taylor's theorem gives $|v(S e^y) - v(S) - S(e^y - 1)v'(S)| \le \frac{1}{2}\sup_{\xi \in [S e^{-1}, S]}|v''(\xi)|\,S^2(e^y - 1)^2 \le C_S y^2$, which is integrable on $[-1, 0)$ against $|y|^{-1-\alpha}$ since $1 - \alpha > -1$ ($\alpha < 2$). Linearity \textbf{(A1)}, calibration \textbf{(A3)}, and scale invariance \textbf{(A4)} are immediate; if $w \in \mathcal{D}_+$ has $w \ge 0$ and $w(S_0) = 0$, then $w'(S_0) = 0$ and the integrand at $S_0$ reduces to $w(S_0 e^y)|y|^{-1-\alpha} \ge 0$, proving \textbf{(A2)}. Finally, for any $v \in \mathcal{D}_+$, $S_0 > 0$, and $p > 0$, $f(S) = D_v(Y_{p, S_0}(S) \parallel S_0)$ lies in $\mathcal{D}_+$ (since $Y_{p, S_0}(S) = S_0^{1-p}S^p$ grows polynomially as $S \to \infty$ and vanishes at $0^+$ when $p > 0$) with $f(S_0) = f'(S_0) = 0$, so changing variables $z = py \in (-\infty, 0)$ ($dy = p^{-1}\,dz$, $|y|^{-1-\alpha} = p^{1+\alpha}|z|^{-1-\alpha}$) yields
-\[
-  \begin{aligned}
-    \mathcal{G}_{\mathrm{CW}}[f](S_0)
-    &= k \int_{-\infty}^0 D_v(S_0 e^{py} \parallel S_0)\,\frac{dy}{|y|^{1+\alpha}} \\
-    &= k p^\alpha \int_{-\infty}^0 D_v(S_0 e^z \parallel S_0)\,\frac{dz}{|z|^{1+\alpha}}
-     = p^\alpha \mathcal{G}_{\mathrm{CW}}[d](S_0),
-  \end{aligned}
-\]
-establishing scaling on $\mathcal{D}_+$ for every $p > 0$ with $c(p) = p^\alpha$.
+\emph{(6) Carr--Wu log-stable PIDE on $\mathcal{D}_+$.} For $v \in \mathcal{D}_+$ ($|v(S)| \le C(1 + S^M)$), the compensated integrand is bounded on $(-\infty, -1]$ (where $S e^y \le S$) and $O(y^2)$ on $[-1, 0)$, hence integrable against $|y|^{-1-\alpha}$ for $\alpha \in (1, 2)$. Axioms \textbf{(A1)}--\textbf{(A4)} hold directly, and for any $p > 0$, $f(S) = D_v(Y_{p, S_0}(S) \parallel S_0) \in \mathcal{D}_+$ has $f(S_0) = f'(S_0) = 0$, so substituting $z = py \in (-\infty, 0)$ gives $\mathcal{G}_{\mathrm{CW}}[f](S_0) = p^\alpha \mathcal{G}_{\mathrm{CW}}[d](S_0)$, i.e.\ $c(p) = p^\alpha$ for all $p > 0$ ($p^\alpha \neq p^2$ for $p \neq 1$).
 \end{proof}
 
-\subsection*{Code and verification archive}
-The single-leverage characterization (Theorem~\ref{thm:main}), semigroup corollary (Corollary~\ref{cor:semigroup}), and independence/domain-sharpness theorem (Theorem~\ref{thm:sharp}) rest on the analytic proofs in Sections~2--\ref{sec:sharp}. Table~\ref{tab:verification} maps each check in the standalone Python~3 script \texttt{anc/verify.py} (standard library only, using explicit \texttt{RuntimeError} checks) to its symbolic polynomial-ring, rational, or quadrature scope. Offline container replay runs via
-\begin{center}
-\small\texttt{docker run --rm --network=none --cap-drop=ALL --read-only -v "\$PWD":/workspace:ro -w /workspace python:3.12.7-slim python3 -B anc/verify.py}
-\end{center}
-and the source, verification script, and output log are archived at \href{https://doi.org/10.5281/zenodo.24958747}{doi:10.5281/\allowbreak zenodo.\allowbreak 24958747} and \url{https://github.com/tommac/bregman-black-scholes}.
+\begin{remark}[Verification inventory and container provenance]\label{rem:verify}
+Table~\ref{tab:verification} lists line-by-line what the standalone Python~3 script \code{anc/verify.py} (standard library only, \code{RuntimeError}-guarded) verifies symbolically or numerically versus what is established analytically in Sections~2--\ref{sec:sharp}. Build-time host output is saved in \texttt{anc/\allowbreak verification-\allowbreak output.txt}, while offline read-only container replay is configured in \texttt{.github/\allowbreak workflows/\allowbreak verify.yml} against the pinned image digest \texttt{python:3.12.7-slim@\allowbreak sha256:60d9996b\allowbreak 6a8a3689\allowbreak d36db740\allowbreak b49f4327\allowbreak be3be09a\allowbreak 21122bd0\allowbreak 2fb8895a\allowbreak bb38b50d}; this release (\texttt{v3.0.0}) is archived at \href{https://doi.org/10.5281/zenodo.25206741}{\texttt{doi:10.5281/\allowbreak zenodo.\allowbreak 25206741}} (\href{https://github.com/tommac/bregman-black-scholes}{source repository}).
+\end{remark}
 
 \begin{table}[ht]
 \centering
-\caption{Claim-to-verification inventory separating analytic proofs from symbolic polynomial-ring and numerical checks in \texttt{anc/verify.py}.}\label{tab:verification}
-\footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{2.7cm}}
+\caption{Line-by-line verification inventory separating analytical proofs from symbolic and sampled checks in \texttt{anc/verify.py}.}\label{tab:verification}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
 \toprule
-Manuscript component & Evidence in \texttt{anc/verify.py} & Scope \\
+Result & Check implemented in \texttt{anc/verify.py} & Exact scope \\
 \midrule
-Lemma~\ref{lem:bregman} \& 2-jet~\eqref{eq:f-d1}--\eqref{eq:f-d2} & Symbolic $\mathbb{Q}[\sigma,r,q]$ carry identity + symbolic $5$-var 2-jet chain rule & Exact $\mathbb{Q}$-ring \\
-Lemma~\ref{lem:logspot} ($p=2$ barriers) & Analytic 4-fold FTC proof; symbolic $\mathbb{Q}[c,y]$ identities for $H_2-4H_1$, $\Phi_{\mathrm{bar}}^{(4)}$ + Case-2 grid check & Proof + exact $\mathbb{Q}$-ring \\
-Theorem~\ref{thm:sharp}(1)--(4) (local models) & Symbolic $\mathbb{Q}$-ring checks for BSB, $\mathcal{G}_-$, $\mathcal{G}_{\mathrm{div}}$, $\mathcal{G}_{\tilde{r}}$, and CEV & Exact $\mathbb{Q}$-ring \\
-Theorem~\ref{thm:sharp}(5) (Merton PIDE) & Symbolic $\mathbb{Q}[y,\gamma^2]$ put-call tilt + $\mathbb{Q}[w]$ positivity of $z^6-z^3-3z+3$ ($z=1+w$) & Exact $\mathbb{Q}$-ring \\
-Theorem~\ref{thm:sharp}(6) (Carr--Wu on $\mathcal{D}_+$) & Analytic change of variables; compactified quadrature vs.\ exact $\Gamma$-formula ($<10^{-7}$) & Proof + quadrature \\
+Lemma~\ref{lem:closure} \& Corollary~\ref{cor:semigroup} & None (proved analytically in text) & Analytical proof only \\
+\addlinespace[3pt]
+Lemma~\ref{lem:bregman} \& 2-jet~\eqref{eq:f-d1}--\eqref{eq:f-d2} & $\mathbb{Q}[\sigma,r,q]$ carry identity + direct Taylor composition in $\mathbb{Q}[v_0,v_1,v_2,v_3,p,S_0,h]/(h^3)$ & Exact $\mathbb{Q}$-polynomials \\
+\addlinespace[3pt]
+Lemma~\ref{lem:logspot} ($p=2$ barriers) & $\mathbb{Q}[c,y]$ identities for $H_2-4H_1$, $\Phi_{\mathrm{bar}}^{(4)}$, $\mathbb{Q}[[y]]/(y^{14})$ coefficients, \& $321$-pt grid of $\cosh y - 1 \le y\sinh y$ & Analytical proof + $\mathbb{Q}$-ring + sampled grid \\
+\addlinespace[3pt]
+Theorem~\ref{thm:sharp}(1)--(3) & $\mathbb{Q}[s_{\mathrm{lo}},s_{\mathrm{hi}},r]$ BSB defect, $\mathbb{Q}[\sigma_0,r,S_0]$ evaluation $\mathcal{G}_-[(S-S_0)^2](S_0)=-\sigma_0^2 S_0^2$, \& $\mathbb{Q}[S,r,\tilde{r},q_{\mathrm{div}}]$ calibration & Exact $\mathbb{Q}$-polynomials \\
+\addlinespace[3pt]
+Theorem~\ref{thm:sharp}(4) (Cox CEV) & Exact rational checks at $\lambda=2$, $g_2(S)=S^2$ for $\beta \in \{0, \frac{1}{2}, \frac{3}{2}, 2\}$ & Finite $\mathbb{Q}$ parameter set (general $\beta\neq 1$ analytical) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:sharp}(5) (Merton PIDE) & $\mathbb{Q}[y,\gamma^2]$ tilt exponent + $\mathbb{Q}[w]$ expansion $z^6-z^3-3z+3 = 12w^2+19w^3+15w^4+6w^5+w^6$ & Exact $\mathbb{Q}$-polynomials (integrals analytical) \\
+\addlinespace[3pt]
+Theorem~\ref{thm:sharp}(6) (Carr--Wu on $\mathcal{D}_+$) & Compactified quadrature ($x = u^2/(1-u)^2$, $4{,}000$ pts) at $\alpha=\frac{3}{2}$, $v(S)=S^2$, $p \in \{1,2,3\}$ vs.\ $\Gamma$-formula & Sampled numerical check (general $\alpha, v$ analytical) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -370,61 +331,61 @@ Theorem~\ref{thm:sharp}(6) (Carr--Wu on $\mathcal{D}_+$) & Analytic change of va
 \begin{thebibliography}{99}
 
 \bibitem{ALP}
-M.~Avellaneda, A.~Levy, and A.~Par\'as, Pricing and hedging derivative securities in markets with uncertain volatilities, \emph{Appl. Math. Finance} \textbf{2} (1995), 73--88, \href{https://doi.org/10.1080/13504869500000005}{doi:10.1080/\allowbreak 13504869500000005}.
+M.~Avellaneda, A.~Levy, and A.~Par\'as, Pricing and hedging derivative securities in markets with uncertain volatilities, \emph{Appl. Math. Finance} \textbf{2} (1995), 73--88, \href{https://doi.org/10.1080/13504869500000005}{\nolinkurl{doi:10.1080/13504869500000005}}.
 
 \bibitem{Bachelier}
-L.~Bachelier, Th\'eorie de la sp\'eculation, \emph{Ann. Sci. \'Ecole Norm. Sup. (3)} \textbf{17} (1900), 21--86, \href{https://doi.org/10.24033/asens.476}{doi:10.24033/\allowbreak asens.476}.
+L.~Bachelier, Th\'eorie de la sp\'eculation, \emph{Ann. Sci. \'Ecole Norm. Sup. (3)} \textbf{17} (1900), 21--86, \href{https://doi.org/10.24033/asens.476}{\nolinkurl{doi:10.24033/asens.476}}.
 
 \bibitem{BarlesSoner}
-G.~Barles and H.~M. Soner, Option pricing with transaction costs and a nonlinear Black--Scholes equation, \emph{Finance Stoch.} \textbf{2} (1998), 369--397, \href{https://doi.org/10.1007/s007800050046}{doi:10.1007/\allowbreak s007800050046}.
+G.~Barles and H.~M. Soner, Option pricing with transaction costs and a nonlinear Black--Scholes equation, \emph{Finance Stoch.} \textbf{2} (1998), 369--397, \href{https://doi.org/10.1007/s007800050046}{\nolinkurl{doi:10.1007/s007800050046}}.
 
 \bibitem{BickWillinger}
-A.~Bick and W.~Willinger, Dynamic spanning without probabilities, \emph{Stochastic Process. Appl.} \textbf{50} (1994), 349--374, \href{https://doi.org/10.1016/0304-4149(94)90128-7}{doi:10.1016/\allowbreak 0304-4149(94)\allowbreak 90128-7}.
+A.~Bick and W.~Willinger, Dynamic spanning without probabilities, \emph{Stochastic Process. Appl.} \textbf{50} (1994), 349--374, \href{https://doi.org/10.1016/0304-4149(94)90128-7}{\nolinkurl{doi:10.1016/0304-4149(94)90128-7}}.
 
 \bibitem{BlackScholes}
-F.~Black and M.~Scholes, The pricing of options and corporate liabilities, \emph{J. Polit. Econ.} \textbf{81} (1973), 637--654, \href{https://doi.org/10.1086/260062}{doi:10.1086/\allowbreak 260062}.
+F.~Black and M.~Scholes, The pricing of options and corporate liabilities, \emph{J. Polit. Econ.} \textbf{81} (1973), 637--654, \href{https://doi.org/10.1086/260062}{\nolinkurl{doi:10.1086/260062}}.
 
 \bibitem{CarrLee}
-P.~Carr and R.~Lee, Put-call symmetry: extensions and applications, \emph{Math. Finance} \textbf{19} (2009), 523--568, \href{https://doi.org/10.1111/j.1467-9965.2009.00379.x}{doi:10.1111/\allowbreak j.1467-9965.2009.00379.x}.
+P.~Carr and R.~Lee, Put-call symmetry: extensions and applications, \emph{Math. Finance} \textbf{19} (2009), 523--568, \href{https://doi.org/10.1111/j.1467-9965.2009.00379.x}{\nolinkurl{doi:10.1111/j.1467-9965.2009.00379.x}}.
 
 \bibitem{CarrWu}
-P.~Carr and L.~Wu, The finite moment log stable process and option pricing, \emph{J. Finance} \textbf{58} (2003), 753--777, \href{https://doi.org/10.1111/1540-6261.00544}{doi:10.1111/\allowbreak 1540-6261.00544}.
+P.~Carr and L.~Wu, The finite moment log stable process and option pricing, \emph{J. Finance} \textbf{58} (2003), 753--777, \href{https://doi.org/10.1111/1540-6261.00544}{\nolinkurl{doi:10.1111/1540-6261.00544}}.
 
 \bibitem{Courrege}
 P.~Courr\`ege, Sur la forme int\'egro-diff\'erentielle des op\'erateurs de $C_k^\infty$ dans $C$ satisfaisant au principe du maximum, \emph{S\'em. Brelot--Choquet--Deny. Th\'eorie du Potentiel} \textbf{10} (1965/1966), no.~1, exp.~2, 1--38.
 
 \bibitem{Cox}
-J.~C. Cox, The constant elasticity of variance option pricing model, \emph{J. Portfolio Manag.} \textbf{23} (1996), no.~5, 15--17, \href{https://doi.org/10.3905/jpm.1996.015}{doi:10.3905/\allowbreak jpm.1996.015}.
+J.~C. Cox, The constant elasticity of variance option pricing model, \emph{J. Portfolio Manag.} \textbf{23} (1996), no.~5, 15--17, \href{https://doi.org/10.3905/jpm.1996.015}{\nolinkurl{doi:10.3905/jpm.1996.015}}.
 
 \bibitem{CRR}
-J.~C. Cox, S.~A. Ross, and M.~Rubinstein, Option pricing: a simplified approach, \emph{J. Financ. Econ.} \textbf{7} (1979), 229--263, \href{https://doi.org/10.1016/0304-405X(79)90015-1}{doi:10.1016/\allowbreak 0304-405X(79)\allowbreak 90015-1}.
+J.~C. Cox, S.~A. Ross, and M.~Rubinstein, Option pricing: a simplified approach, \emph{J. Financ. Econ.} \textbf{7} (1979), 229--263, \href{https://doi.org/10.1016/0304-405X(79)90015-1}{\nolinkurl{doi:10.1016/0304-405X(79)90015-1}}.
 
 \bibitem{FajardoMordecki}
-J.~Fajardo and E.~Mordecki, Symmetry and duality in L\'evy markets, \emph{Quant. Finance} \textbf{6} (2006), 219--227, \href{https://doi.org/10.1080/14697680600680068}{doi:10.1080/\allowbreak 14697680600680068}.
+J.~Fajardo and E.~Mordecki, Symmetry and duality in L\'evy markets, \emph{Quant. Finance} \textbf{6} (2006), 219--227, \href{https://doi.org/10.1080/14697680600680068}{\nolinkurl{doi:10.1080/14697680600680068}}.
 
 \bibitem{Follmer}
-H.~F\"ollmer, Calcul d'It\^o sans probabilit\'es, in \emph{S\'eminaire de Probabilit\'es XV}, Lecture Notes in Math., vol.~850, Springer, Berlin, 1981, pp.~143--150, \href{https://doi.org/10.1007/BFb0088364}{doi:10.1007/\allowbreak BFb0088364}.
+H.~F\"ollmer, Calcul d'It\^o sans probabilit\'es, in \emph{S\'eminaire de Probabilit\'es XV}, Lecture Notes in Math., vol.~850, Springer, Berlin, 1981, pp.~143--150, \href{https://doi.org/10.1007/BFb0088364}{\nolinkurl{doi:10.1007/BFb0088364}}.
 
 \bibitem{GarmanKohlhagen}
-M.~B. Garman and S.~W. Kohlhagen, Foreign currency option values, \emph{J. Int. Money Finance} \textbf{2} (1983), 231--237, \href{https://doi.org/10.1016/S0261-5606(83)80001-1}{doi:10.1016/\allowbreak S0261-5606(83)\allowbreak 80001-1}.
+M.~B. Garman and S.~W. Kohlhagen, Foreign currency option values, \emph{J. Int. Money Finance} \textbf{2} (1983), 231--237, \href{https://doi.org/10.1016/S0261-5606(83)80001-1}{\nolinkurl{doi:10.1016/S0261-5606(83)80001-1}}.
 
 \bibitem{HarrisonKreps}
-J.~M. Harrison and D.~M. Kreps, Martingales and arbitrage in multiperiod securities markets, \emph{J. Econ. Theory} \textbf{20} (1979), 381--408, \href{https://doi.org/10.1016/0022-0531(79)90043-7}{doi:10.1016/\allowbreak 0022-0531(79)\allowbreak 90043-7}.
+J.~M. Harrison and D.~M. Kreps, Martingales and arbitrage in multiperiod securities markets, \emph{J. Econ. Theory} \textbf{20} (1979), 381--408, \href{https://doi.org/10.1016/0022-0531(79)90043-7}{\nolinkurl{doi:10.1016/0022-0531(79)90043-7}}.
 
 \bibitem{HooglandNeumann}
-J.~K. Hoogland and C.~D.~D. Neumann, Local scale invariance and contingent claim pricing, \emph{Int. J. Theor. Appl. Finance} \textbf{4} (2001), 1--21, \href{https://doi.org/10.1142/S0219024901000857}{doi:10.1142/\allowbreak S0219024901000857}.
+J.~K. Hoogland and C.~D.~D. Neumann, Local scale invariance and contingent claim pricing, \emph{Int. J. Theor. Appl. Finance} \textbf{4} (2001), 1--21, \href{https://doi.org/10.1142/S0219024901000857}{\nolinkurl{doi:10.1142/S0219024901000857}}.
 
 \bibitem{JansonTysk}
-S.~Janson and J.~Tysk, Feynman--Kac formulas for Black--Scholes-type operators, \emph{Bull. London Math. Soc.} \textbf{38} (2006), 269--282, \href{https://doi.org/10.1112/S0024609306018194}{doi:10.1112/\allowbreak S0024609306018194}.
+S.~Janson and J.~Tysk, Feynman--Kac formulas for Black--Scholes-type operators, \emph{Bull. London Math. Soc.} \textbf{38} (2006), 269--282, \href{https://doi.org/10.1112/S0024609306018194}{\nolinkurl{doi:10.1112/S0024609306018194}}.
 
 \bibitem{Leland}
-H.~E. Leland, Option pricing and replication with transactions costs, \emph{J. Finance} \textbf{40} (1985), 1283--1301, \href{https://doi.org/10.1111/j.1540-6261.1985.tb02383.x}{doi:10.1111/\allowbreak j.1540-6261.1985.tb02383.x}.
+H.~E. Leland, Option pricing and replication with transactions costs, \emph{J. Finance} \textbf{40} (1985), 1283--1301, \href{https://doi.org/10.1111/j.1540-6261.1985.tb02383.x}{\nolinkurl{doi:10.1111/j.1540-6261.1985.tb02383.x}}.
 
 \bibitem{Merton73}
-R.~C. Merton, Theory of rational option pricing, \emph{Bell J. Econ. Manag. Sci.} \textbf{4} (1973), 141--183, \href{https://doi.org/10.2307/3003143}{doi:10.2307/\allowbreak 3003143}.
+R.~C. Merton, Theory of rational option pricing, \emph{Bell J. Econ. Manag. Sci.} \textbf{4} (1973), 141--183, \href{https://doi.org/10.2307/3003143}{\nolinkurl{doi:10.2307/3003143}}.
 
 \bibitem{Merton76}
-R.~C. Merton, Option pricing when underlying stock returns are discontinuous, \emph{J. Financ. Econ.} \textbf{3} (1976), 125--144, \href{https://doi.org/10.1016/0304-405X(76)90022-2}{doi:10.1016/\allowbreak 0304-405X(76)\allowbreak 90022-2}.
+R.~C. Merton, Option pricing when underlying stock returns are discontinuous, \emph{J. Financ. Econ.} \textbf{3} (1976), 125--144, \href{https://doi.org/10.1016/0304-405X(76)90022-2}{\nolinkurl{doi:10.1016/0304-405X(76)90022-2}}.
 
 \end{thebibliography}
 
